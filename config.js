@@ -24,7 +24,7 @@ window.CCSCR_CONFIG = {
    * README.md. If a request fails, the app quietly falls back to demo data
    * and shows a small, non-blocking toast so the UI never dead-ends.
    */
-  API_BASE: '',
+  API_BASE: 'https://backend-7mjv-mdtxx.vercel.app',
 
   /**
    * DEMO_MODE — keep the interface alive before a backend exists.
@@ -34,7 +34,7 @@ window.CCSCR_CONFIG = {
    * false = require a working API_BASE. (If API_BASE is empty this is forced
    *         back to true internally so the app is never a blank screen.)
    */
-  DEMO_MODE: true,
+  DEMO_MODE: false,
 
   /**
    * GOOGLE_CLIENT_ID — Google Identity Services OAuth client ID.

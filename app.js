@@ -1295,12 +1295,10 @@
         const history = state.aiHistory.slice(-8, -1).map(h => ({ role: h.role === 'user' ? 'user' : 'assistant', content: h.text }));
         result = await api('POST', '/api/ai/chat', { message: text, history: history });
       } catch (_) {
-        flagFallback('Assistant offline — using local answers.');
-        result = localAIAnswer(text);
+        result = { reply: 'Leno Assist is offline right now. Please try again in a moment.' };
       }
     } else {
-      await new Promise(resolve => setTimeout(resolve, 380));
-      result = localAIAnswer(text);
+      result = { reply: 'Connect the CCSCR server in config.js to enable Leno Assist.' };
     }
     typing.remove();
     let reply = (result && result.reply) || 'I am here to help.';
