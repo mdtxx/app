@@ -190,11 +190,14 @@
     } catch (_) { /* storage may be full */ }
   }
 
+  let flushTimer = null;
   function enqueue(op) {
     op.id = op.id || uid('op');
     sync.queue.push(op);
     saveQueue();
-    flushQueue();
+    // local-first: render now, push to server + cloud + database a moment later
+    if (flushTimer) clearTimeout(flushTimer);
+    flushTimer = setTimeout(() => flushQueue(), 250);
   }
 
   function pendingSnapshot() {
