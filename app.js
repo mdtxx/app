@@ -426,9 +426,9 @@
     });
     $('#auth-title').textContent = mode === 'login' ? 'Welcome back' : 'Join the community';
     $('#auth-subtitle').textContent = mode === 'login'
-      ? 'Log in to continue to your community.'
+      ? 'Login to continue to your community.'
       : 'Create your Carmichael Collegiate account.';
-    $('#auth-submit').textContent = mode === 'login' ? 'Log in' : 'Create account';
+    $('#auth-submit').textContent = mode === 'login' ? 'Login' : 'Create account';
     $('#name-field').hidden = mode !== 'register';
     $('#auth-password').setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
     $('#auth-error').hidden = true;
@@ -456,7 +456,7 @@
       errEl.hidden = false;
     } finally {
       btn.disabled = false;
-      btn.textContent = mode === 'login' ? 'Log in' : 'Create account';
+      btn.textContent = mode === 'login' ? 'Login' : 'Create account';
     }
   }
 
