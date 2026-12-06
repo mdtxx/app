@@ -29,6 +29,7 @@
     file:       '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
     heart:      '<path d="M12 20s-7-4.5-7-9.5A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7 3.5C19 15.5 12 20 12 20z"/>',
     reply:      '<path d="M9 10L4 15l5 5"/><path d="M4 15h9a7 7 0 0 0 7-7V5"/>',
+    comment:    '<path d="M20 12a7.5 7.5 0 0 1-7.5 7.5H8l-4 2 1.1-3.7A7.5 7.5 0 1 1 20 12z"/><path d="M8.5 11.5h7M8.5 15h4.5"/>',
     forward:    '<path d="M15 10l5 5-5 5"/><path d="M20 15h-9a7 7 0 0 1-7-7V5"/>',
     more:       '<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',
     image:      '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-5 5-3-3-5 5"/>',
@@ -61,12 +62,19 @@
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   const uid = (prefix) => prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const ago = (iso) => {
-    const s = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
-    if (s < 45) return 'just now';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const s = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+    if (s < 50) return 'just now';
     if (s < 3600) return Math.floor(s / 60) + 'm ago';
     if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+    if (s < 172800) return 'yesterday';
     if (s < 604800) return Math.floor(s / 86400) + 'd ago';
-    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined });
+  };
+  const fullTime = (iso) => {
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
   };
   const clock = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   const initials = (name) => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
@@ -553,9 +561,9 @@
       '<div class="dash-grid"><div class="feed">' +
         renderComposer() +
         '<div class="card card__head"><h3>Community activity</h3>' +
-          '<div class="segmented" role="group" aria-label="Post layout">' +
-            '<button data-action="gallery-mode" data-mode="list" class="' + (state.gallery ? '' : 'is-active') + '">' + icon('list') + ' List</button>' +
-            '<button data-action="gallery-mode" data-mode="grid" class="' + (state.gallery ? 'is-active' : '') + '">' + icon('grid') + ' Gallery</button>' +
+          '<div class="segmented segmented--icons" role="group" aria-label="Post layout">' +
+            '<button data-action="gallery-mode" data-mode="list" class="' + (state.gallery ? '' : 'is-active') + '" aria-label="List view" title="List view">' + icon('list') + '</button>' +
+            '<button data-action="gallery-mode" data-mode="grid" class="' + (state.gallery ? 'is-active' : '') + '" aria-label="Gallery view" title="Gallery view">' + icon('grid') + '</button>' +
           '</div></div>' +
         (state.posts.length ? state.posts.map(postHTML).join('') : emptyState('Nothing published yet', 'Be the first to share an update.')) +
       '</div>' +
@@ -575,9 +583,9 @@
           (isAdmin(me) ? '<a class="quick-link" href="#/admin" data-action="navigate" data-route="#/admin">' + icon('shield') + ' Administration</a>' : '') +
         '</div></div></div>' +
 
-        '<div class="card"><div class="card__head"><h3>Ask Gemini</h3></div><div class="card__body">' +
+        '<div class="card"><div class="card__head"><h3>Ask Leno Assist</h3></div><div class="card__body">' +
           '<p class="tiny muted" style="margin-top:0">Not sure where to go? Ask the assistant to take you there.</p>' +
-          '<button class="btn btn--ghost btn--block" data-action="ai-toggle">' + icon('spark') + ' Open assistant</button>' +
+          '<button class="btn btn--ghost btn--block" data-action="ai-toggle">' + icon('spark') + ' Open Leno Assist</button>' +
         '</div></div>' +
       '</aside></div></div>';
   }
@@ -593,9 +601,8 @@
       '<textarea id="composer-input" class="composer__input" placeholder="Share an update with the community…" aria-label="Write a post"></textarea></div>' +
       '<div id="composer-attachments" class="attachment-strip">' + chips + '</div>' +
       '<div class="composer__foot"><div class="composer__tools">' +
-        '<button class="tool-btn" data-action="composer-attach">' + icon('clip') + ' Attach</button>' +
-        '<button class="tool-btn" data-action="composer-image">' + icon('image') + ' Image</button>' +
-        '<span class="tiny muted">Drop files into the box</span>' +
+        '<button class="tool-btn tool-btn--icon" data-action="composer-attach" aria-label="Attach a file" title="Attach a file">' + icon('clip') + '</button>' +
+        '<button class="tool-btn tool-btn--icon" data-action="composer-image" aria-label="Attach an image" title="Attach an image">' + icon('image') + '</button>' +
       '</div><button class="btn btn--primary btn--sm" data-action="composer-publish">' + icon('send') + ' Publish</button></div></div>';
   }
 
@@ -606,12 +613,7 @@
     const me = state.user || {};
     const liked = (post.likes || []).includes(me.id);
     const canDelete = (post.author && post.author.id === me.id) || isAdmin(me);
-    const key = 'reply:' + post.id;
     const fkey = 'forward:' + post.id;
-    const replyPanel = state.openPanel === key ?
-      '<div class="inline-panel"><div class="reply-form"><input class="input" id="reply-input-' + esc(post.id) +
-      '" placeholder="Write a reply…" aria-label="Your reply" />' +
-      '<button class="btn btn--primary btn--sm" data-action="post-reply-send" data-id="' + esc(post.id) + '">Reply</button></div></div>' : '';
     const forwardPanel = state.openPanel === fkey ?
       '<div class="inline-panel"><p class="tiny muted" style="margin:0 0 8px">Forward this post to a community member</p>' +
       '<div class="inline-panel__row"><select class="input" id="forward-user-' + esc(post.id) + '">' +
@@ -628,7 +630,7 @@
       '<div class="post__head">' + avatarImg(post.author) +
         '<div class="post__meta"><strong>' + esc((post.author && post.author.name) || 'Community member') +
         (post.notice ? '<span class="post__role">Official notice</span>' : '') + '</strong>' +
-        '<small>' + esc((post.author && post.author.role) || 'member') + ' · ' + ago(post.createdAt) + '</small></div>' +
+        '<small title="' + esc(fullTime(post.createdAt)) + '">' + esc((post.author && post.author.role) || 'member') + ' · ' + ago(post.createdAt) + '</small></div>' +
         '<div class="post__more-wrap"><button class="icon-btn" data-action="post-more" data-id="' + esc(post.id) + '" aria-label="More options">' + icon('more') + '</button>' +
         (menuOpen ? '<div class="menu-pop">' +
           '<button data-action="post-copy-link" data-id="' + esc(post.id) + '">' + icon('link') + ' Copy link</button>' +
@@ -639,13 +641,11 @@
       '<div class="post__actions">' +
         '<button class="action-btn' + (liked ? ' is-liked' : '') + '" data-action="post-like" data-id="' + esc(post.id) + '">' +
           icon('heart') + '<span>' + (post.likeCount || (post.likes || []).length || 0) + '</span></button>' +
-        '<button class="action-btn" data-action="post-reply" data-id="' + esc(post.id) + '">' + icon('reply') + ' Reply' +
+        '<button class="action-btn" data-action="post-comment" data-id="' + esc(post.id) + '">' + icon('comment') + ' Comment' +
           ((post.replies || []).length ? ' · ' + post.replies.length : '') + '</button>' +
         '<button class="action-btn" data-action="post-forward" data-id="' + esc(post.id) + '">' + icon('forward') + ' Forward' +
           (post.forwards ? ' · ' + post.forwards : '') + '</button>' +
-        '<button class="action-btn post__gallery-toggle" data-action="gallery-mode" data-mode="' + (state.gallery ? 'list' : 'grid') + '">' +
-          icon(state.gallery ? 'list' : 'grid') + ' ' + (state.gallery ? 'List' : 'Gallery') + '</button>' +
-      '</div>' + replyPanel + forwardPanel +
+      '</div>' + forwardPanel +
       ((post.replies || []).length ? '<div class="replies">' + replies + '</div>' : '') +
       '</article>';
   }
@@ -691,7 +691,7 @@
   async function sendReply(id) {
     const input = $('#reply-input-' + CSS.escape(id));
     const text = input ? input.value.trim() : '';
-    if (!text) { toast('Please write a reply.', 'error'); return; }
+    if (!text) { toast('Please write a comment.', 'error'); return; }
     const post = findPost(id);
     if (!post) return;
     post.replies = post.replies || [];
@@ -703,6 +703,45 @@
       try { const r = await api('POST', '/api/posts/' + encodeURIComponent(id) + '/reply', { text: text }); if (r.post) Object.assign(post, r.post, { author: post.author }); }
       catch (_) { flagFallback(); }
     }
+    const box = $('#comment-modal');
+    if (box && box.classList.contains('is-on')) renderCommentsBox(id);
+  }
+
+  function openComments(id) {
+    if (!findPost(id)) return;
+    let box = $('#comment-modal');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'comment-modal';
+      box.className = 'comment-modal';
+      document.body.appendChild(box);
+      box.addEventListener('click', (e) => {
+        if (e.target === box || e.target.closest('[data-action="close-comments"]')) box.classList.remove('is-on');
+      });
+    }
+    renderCommentsBox(id);
+    box.classList.add('is-on');
+    const input = $('#reply-input-' + CSS.escape(id));
+    if (input) input.focus();
+  }
+
+  function renderCommentsBox(id) {
+    const box = $('#comment-modal');
+    const post = findPost(id);
+    if (!box || !post) return;
+    const comments = (post.replies || []).map(r =>
+      '<div class="comment">' + avatarImg(r.author, 'avatar--sm') +
+      '<div class="comment__body"><div class="comment__head"><strong>' + esc((r.author && r.author.name) || 'Member') + '</strong>' +
+      '<time title="' + esc(fullTime(r.createdAt)) + '">' + esc(ago(r.createdAt)) + '</time></div>' +
+      '<p>' + esc(r.text) + '</p></div></div>').join('') ||
+      '<p class="tiny muted" style="margin:0">No comments yet. Start the conversation.</p>';
+    box.innerHTML = '<div class="comment-modal__card" role="dialog" aria-modal="true" aria-label="Comments">' +
+      '<div class="comment-modal__head"><strong>Comments</strong><span class="tiny muted">' + (post.replies || []).length + ' on this post</span>' +
+      '<button class="icon-btn" data-action="close-comments" aria-label="Close comments">' + icon('close') + '</button></div>' +
+      '<div class="comment-modal__list">' + comments + '</div>' +
+      '<div class="comment-modal__foot"><input class="input" id="reply-input-' + esc(id) +
+      '" placeholder="Write a comment…" aria-label="Write a comment" />' +
+      '<button class="btn btn--primary btn--sm" data-action="post-reply-send" data-id="' + esc(id) + '" aria-label="Add comment">' + icon('send') + '</button></div></div>';
   }
   async function sendForward(id) {
     const to = ($('#forward-user-' + CSS.escape(id)) || {}).value || '';
@@ -968,7 +1007,7 @@
         '<button class="btn btn--ghost btn--sm" data-action="toggle-theme">Switch now</button></div>' +
       '</div></div>' +
 
-      '<div class="card"><div class="card__head"><h3>Gemini assistant</h3></div><div class="card__body">' +
+      '<div class="card"><div class="card__head"><h3>Leno Assist</h3></div><div class="card__body">' +
         '<div class="setting-row"><div class="setting-row__text"><strong>Response tone</strong><small>How the assistant phrases replies.</small></div>' +
         '<select class="input" id="ai-tone" style="max-width:150px">' +
         ['concise', 'friendly', 'formal'].map(t => '<option value="' + t + '"' + (a.tone === t ? ' selected' : '') + '>' + t + '</option>').join('') +
@@ -1190,7 +1229,7 @@
     const body = $('#ai-body');
     if (!body) return;
     if (!state.aiHistory.length) {
-      body.innerHTML = '<div class="ai-msg ai-msg--bot">Hi! I’m Gemini, your CCSCR assistant. I can explain features and take you to the right page — just ask.</div>';
+      body.innerHTML = '<div class="ai-msg ai-msg--bot">Hi! I’m Leno Assist, your CCSCR in-app assistant. I can explain app features and take you to the right page — just ask.</div>';
     } else {
       body.innerHTML = state.aiHistory.map(h =>
         '<div class="ai-msg ai-msg--' + (h.role === 'user' ? 'user' : 'bot') + '">' + esc(h.text) +
@@ -1219,6 +1258,13 @@
     if (!state.aiSettings.quickReplies) {
       return ans('I can help with that once a backend is configured. In the meantime, try asking about the dashboard, notices, messages or people.');
     }
+    const appWords = ['dashboard', 'notice', 'message', 'post', 'publish', 'people', 'profile', 'setting', 'admin',
+      'like', 'comment', 'reply', 'forward', 'gallery', 'upload', 'file', 'image', 'photo', 'school', 'class',
+      'student', 'teacher', 'account', 'login', 'assistant', 'app', 'page', 'home', 'feed', 'inbox',
+      'timetable', 'exam', 'schedule', 'where', 'show', 'open', 'take me', 'navigate'];
+    if (!has(appWords)) {
+      return ans('I’m Leno Assist, the CCSCR in-app assistant. I can only help with app features and navigation — ask me about notices, messages, posts or where to go.');
+    }
     if (has(['publish', 'post', 'share', 'create', 'write'])) return ans('Use the Publish card at the top of the Dashboard. Type your update, optionally drop in an image or file, then press Publish. Your post appears in the activity feed immediately.', '#/dashboard');
     if (has(['who messaged', 'who message', 'inbox', 'message', 'chat', 'conversation'])) return ans('You have ' + state.threads.filter(t => t.messages.length).length + ' conversations. Open Messages to read and reply to your classmates and staff.', '#/messages');
     if (has(['notice', 'announcement', 'update info', 'timetable', 'exam', 'schedule'])) return ans('Official announcements — including the term timetable and library hours — live on the Notices page.', '#/notices');
@@ -1227,7 +1273,7 @@
     if (has(['profile', 'my info', 'account details', 'edit profile', 'bio'])) return ans('You can update your name, email and bio on the Profile page. Changes are saved to your local session in demo mode.', '#/profile');
     if (has(['setting', 'theme', 'dark', 'light', 'preference', 'ai'])) return ans('Settings lets you switch between dark and light themes and tune how I respond, including auto-navigation.', '#/settings');
     if (has(['admin', 'control', 'manage user'])) return ans(isAdmin(state.user) ? 'Administrator controls are available in the sidebar — including the full account table.' : 'Administrator controls are only visible to admin accounts.', isAdmin(state.user) ? '#/admin' : '#/people');
-    if (has(['like', 'reply', 'forward', 'gallery', 'grid'])) return ans('On each post you can like, reply, forward and switch between list and gallery views. Use the ⋯ menu to delete your own posts.', '#/dashboard');
+    if (has(['like', 'comment', 'reply', 'forward', 'gallery', 'grid'])) return ans('On each post you can like, comment, forward and switch between list and gallery views using the icons above the feed. Use the ⋯ menu to delete your own posts.', '#/dashboard');
     if (has(['hello', 'hi', 'hey', 'help', 'what can you do'])) return ans('I can explain any part of CCSCR and jump to the right page. Try “show my dashboard”, “who messaged me” or “show latest notices”.', null);
     return ans('I can help you navigate CCSCR. Ask about the dashboard, notices, messages, people, your profile or settings — or describe what you want to do.', '#/dashboard');
   }
@@ -1265,7 +1311,7 @@
     renderAIBody();
     if (route && state.aiSettings.autoNav && state.route !== route) {
       location.hash = route;
-      toast('Gemini opened ' + routeName(route) + '.', 'success');
+      toast('Leno Assist opened ' + routeName(route) + '.', 'success');
     }
   }
 
@@ -1326,7 +1372,8 @@
       case 'composer-publish': publishPost(); break;
 
       case 'post-like': togglePostLike(id); break;
-      case 'post-reply': state.openPanel = state.openPanel === 'reply:' + id ? null : 'reply:' + id; state.openMenu = null; rerender(); break;
+      case 'post-comment': openComments(id); state.openMenu = null; break;
+      case 'close-comments': { const box = $('#comment-modal'); if (box) box.classList.remove('is-on'); break; }
       case 'post-reply-send': sendReply(id); break;
       case 'post-forward': state.openPanel = state.openPanel === 'forward:' + id ? null : 'forward:' + id; state.openMenu = null; rerender(); break;
       case 'post-forward-send': sendForward(id); break;
