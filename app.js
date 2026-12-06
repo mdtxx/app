@@ -48,6 +48,10 @@
     spark:      '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.6 1.6L21 18l-1.4.4L19 20l-.6-1.6L17 18l1.4-.4L19 16z"/>',
     plus:       '<path d="M12 5v14M5 12h14"/>',
     logout:     '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9"/>',
+    copy:       '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+    note:       '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    back:       '<path d="M15 18l-6-6 6-6"/>',
+    checks:     '<path d="M1 12l4 4L13 6"/><path d="M9 16l3 3 11-13"/>',
     link:       '<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/>',
     pin:        '<path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'
   };
@@ -126,109 +130,18 @@
   }
 
   /* ------------------------------------------------------------------
-     1. Demo data
-     ------------------------------------------------------------------ */
-  function makeDemoData() {
-    const mins = (n) => new Date(Date.now() - n * 60000).toISOString();
-    const users = [
-      { id: 'u1', name: 'Dr. Evelyn Carter', email: 'admin@ccscr.edu', role: 'admin',   online: true,  bio: 'Head of Community & Communications', avatar: avatarURI('Evelyn Carter', 1) },
-      { id: 'u2', name: 'Marcus Bennett',    email: 'marcus.bennett@ccscr.edu', role: 'teacher', online: true,  bio: 'Science faculty · Year 9', avatar: avatarURI('Marcus Bennett', 2) },
-      { id: 'u3', name: 'Priya Raman',       email: 'priya.raman@ccscr.edu',    role: 'student', online: false, bio: 'Student council, Year 11', avatar: avatarURI('Priya Raman', 3) },
-      { id: 'u4', name: 'Sofia Alvarez',     email: 'sofia.alvarez@ccscr.edu',  role: 'student', online: true,  bio: 'Photography Club', avatar: avatarURI('Sofia Alvarez', 4) },
-      { id: 'u5', name: 'James Okafor',      email: 'james.okafor@ccscr.edu',   role: 'teacher', online: false, bio: 'Librarian', avatar: avatarURI('James Okafor', 5) },
-      { id: 'u6', name: 'Aisha Rahman',      email: 'aisha.rahman@ccscr.edu',   role: 'staff',   online: true,  bio: 'Student services', avatar: avatarURI('Aisha Rahman', 6) }
-    ];
-    const byId = (id) => users.find(u => u.id === id);
-    const att = (url, name, type, bytes) => ({
-      url: url, publicId: 'demo/' + name.replace(/\W+/g, '').toLowerCase(),
-      resourceType: type, format: (name.split('.').pop() || 'svg').toLowerCase(),
-      name: name, bytes: bytes || 0
-    });
-
-    const posts = [
-      {
-        id: 'p1', author: byId('u2'), notice: false,
-        text: 'The spring community garden is officially open 🌿 A huge thank you to everyone who donated seedlings and gave up a Saturday to build the raised beds. Come by after school — all are welcome.',
-        attachments: [att(imageURI('Community Garden', 1), 'garden.svg', 'image', 0)],
-        likes: ['u1', 'u3', 'u4', 'u6'], likeCount: 4,
-        replies: [
-          { id: 'r1', author: byId('u3'), text: 'The tomato plants look amazing!', createdAt: mins(180) },
-          { id: 'r2', author: byId('u1'), text: 'Wonderful initiative, Marcus.', createdAt: mins(120) }
-        ],
-        forwards: 2, createdAt: mins(34)
-      },
-      {
-        id: 'p2', author: byId('u1'), notice: true,
-        text: 'Term 3 examination timetable is now published. Please review your subject columns and collect your candidate numbers from the front office before Monday.',
-        attachments: [att(imageURI('Exam Timetable', 2), 'timetable.svg', 'image', 0),
-                      att('data:application/pdf;base64,JVBERi0xLjQKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMCBSL0ZpbHRlci9GbGF0ZURlY29kZT4+CnN0cmVhbQoKZW5kc3RyZWFtCmVuZG9iago=', 'term3-timetable.pdf', 'raw', 184320)],
-        likes: ['u2', 'u5'], likeCount: 2, replies: [], forwards: 5, createdAt: mins(220)
-      },
-      {
-        id: 'p3', author: byId('u4'), notice: false,
-        text: 'A few frames from the Photography Club showcase last week. Prints are available in the library until Friday 📷',
-        attachments: [att(imageURI('Light & Shadow', 3), 'shot-1.svg', 'image', 0),
-                      att(imageURI('Campus at Dusk', 4), 'shot-2.svg', 'image', 0)],
-        likes: ['u1', 'u2', 'u3'], likeCount: 3, replies: [], forwards: 1, createdAt: mins(540)
-      },
-      {
-        id: 'p4', author: byId('u3'), notice: false,
-        text: 'Study group for Biology on Thursday at 4pm in Room 12 — we will go through the past-paper questions together. Bring your questions!',
-        attachments: [], likes: ['u4'], likeCount: 1,
-        replies: [{ id: 'r3', author: byId('u4'), text: 'I will be there!', createdAt: mins(400) }],
-        forwards: 0, createdAt: mins(700)
-      },
-      {
-        id: 'p5', author: byId('u5'), notice: true,
-        text: 'Library opening hours are extended to 7pm on weekdays during the examination period. Quiet study rooms can be booked at the circulation desk.',
-        attachments: [], likes: ['u1', 'u6', 'u2'], likeCount: 3, replies: [], forwards: 3, createdAt: mins(1500)
-      },
-      {
-        id: 'p6', author: byId('u6'), notice: false,
-        text: 'Lost & found: a navy blazer and a set of keys were handed in at student services. Ask at the front desk to claim them.',
-        attachments: [], likes: [], likeCount: 0, replies: [], forwards: 0, createdAt: mins(2300)
-      }
-    ];
-
-    const msg = (id, authorId, toId, text, minutes, extra) => Object.assign({
-      id: id, author: byId(authorId), to: toId, text: text,
-      attachments: [], likes: [], likeCount: 0, forwards: 0, createdAt: mins(minutes)
-    }, extra || {});
-
-    const threads = [
-      { id: 't1', userId: 'u2', messages: [
-        msg('m1', 'u2', 'u1', 'Hi Dr. Carter — do you have a moment to review the garden funding note?', 96),
-        msg('m2', 'u1', 'u2', 'Of course, send it over and I will look at it this afternoon.', 92),
-        msg('m3', 'u2', 'u1', 'Thank you. I have attached the summary here.', 88, { attachments: [att(imageURI('Budget Summary', 5), 'budget.svg', 'image', 0)] }),
-        msg('m4', 'u1', 'u2', 'Received. The figures look reasonable — let us discuss at the weekly meeting.', 40)
-      ]},
-      { id: 't2', userId: 'u4', messages: [
-        msg('m5', 'u4', 'u1', 'The showcase photos are ready to share. Would it be alright to post them on the community feed?', 300),
-        msg('m6', 'u1', 'u4', 'Absolutely — they look fantastic. Please add a short caption and publish when ready.', 280)
-      ]},
-      { id: 't3', userId: 'u3', messages: [
-        msg('m7', 'u3', 'u1', 'Could I get a letter of support for the inter-school debate tournament?', 1500),
-        msg('m8', 'u1', 'u3', 'Happy to. Please send me the event details and the deadline.', 1440)
-      ]},
-      { id: 't4', userId: 'u6', messages: [
-        msg('m9', 'u6', 'u1', 'The new student orientation pack is printed and ready for distribution.', 2600)
-      ]}
-    ];
-
-    return { users: users, posts: posts, threads: threads };
-  }
-
-  /* ------------------------------------------------------------------
      2. State & persistence
      ------------------------------------------------------------------ */
   const state = {
     token: '',
     user: null,
     theme: 'dark',
-    forceDemo: false,
+    offline: false,
     fallbackNotified: false,
+    lastSyncError: '',
     users: [], posts: [], threads: [],
     activeConv: null,
+    threadOpen: false,    // mobile: showing a conversation vs list
     route: '#/dashboard',
     gallery: false,
     peopleQuery: '',
@@ -236,21 +149,138 @@
     openMenu: null,
     composerAttachments: [],
     messageAttachments: [],
+    noteAttachments: [],
     aiOpen: false,
     aiHistory: [],
-    aiSettings: { tone: 'concise', autoNav: true, suggestions: true, quickReplies: true }
+    aiPending: null,      // AI fill action waiting for a page to render
+    aiSettings: { tone: 'concise', autoNav: true, suggestions: true }
   };
 
-  function seedDemo(force) {
-    const stored = force ? null : safeGet(KEYS.demo, null);
-    const data = stored && stored.posts && stored.threads ? stored : makeDemoData();
-    state.users = data.users || makeDemoData().users;
-    state.posts = data.posts || [];
-    state.threads = data.threads || [];
-    if (!stored || force) persistDemo();
+  /* ------------------------------------------------------------------
+     Offline-first sync queue
+     Every change is applied instantly to the UI AND stored in a local
+     queue; a background flusher sends it to the server + Cloudinary as
+     soon as there is internet, then re-pulls the server truth so every
+     device sees the same data. Local storage is only a cache + safety
+     net — the database is the source of truth.
+  ------------------------------------------------------------------ */
+  const QUEUE_KEY = 'ccscr.queue.v1';
+  const CACHE_KEY = 'ccscr.cache.v1';
+  const sync = { queue: [], flushing: false, pendingFiles: [], lastSnapshot: '' };
+
+  function loadQueue() { sync.queue = safeGet(QUEUE_KEY, []) || []; }
+  function saveQueue() {
+    // Persist a copy without in-memory Blobs. File uploads keep their data URL
+    // where small; anything bigger stays in memory and is retried while the app
+    // is open, then synced to Cloudinary + the database.
+    try {
+      const slim = sync.queue.map(op => {
+        const clone = Object.assign({}, op);
+        if (clone.attachments) {
+          clone.attachments = clone.attachments.map(a => {
+            const c = Object.assign({}, a);
+            delete c.file;
+            if (c.url && c.url.startsWith('data:') && c.url.length > 1_500_000) delete c.url;
+            return c;
+          });
+        }
+        return clone;
+      });
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(slim));
+    } catch (_) { /* storage may be full */ }
+  }
+
+  function enqueue(op) {
+    op.id = op.id || uid('op');
+    sync.queue.push(op);
+    saveQueue();
+    flushQueue();
+  }
+
+  function pendingSnapshot() {
+    return sync.queue.length;
+  }
+
+  async function flushQueue() {
+    if (sync.flushing || !useApi() || !navigator.onLine) return;
+    sync.flushing = true;
+    try {
+      while (sync.queue.length) {
+        const op = sync.queue[0];
+        await execOp(op);
+        sync.queue.shift();
+        saveQueue();
+      }
+      state.offline = false;
+      await syncFromAPI(true);
+    } catch (err) {
+      state.offline = true;
+      // Keep the op in place; retried on reconnect / next action.
+    } finally {
+      sync.flushing = false;
+      updateChrome();
+    }
+  }
+
+  async function execOp(op) {
+    switch (op.op) {
+      case 'post':
+      case 'note': {
+        const fd = new FormData();
+        fd.append('text', op.text || '');
+        if (op.title) fd.append('title', op.title);
+        if (op.kind || op.op === 'note') fd.append('kind', op.kind || (op.op === 'note' ? 'note' : 'post'));
+        if (op.notice) fd.append('notice', 'true');
+        await attachFiles(fd, op.attachments);
+        await api('POST', '/api/posts', fd, true);
+        break;
+      }
+      case 'post-like': await api('POST', '/api/posts/' + encodeURIComponent(op.target) + '/like'); break;
+      case 'post-reply': await api('POST', '/api/posts/' + encodeURIComponent(op.target) + '/reply', { text: op.text }); break;
+      case 'post-forward': await api('POST', '/api/posts/' + encodeURIComponent(op.target) + '/forward', { toUserId: op.toUserId || null, text: op.text || '' }); break;
+      case 'post-delete': await api('DELETE', '/api/posts/' + encodeURIComponent(op.target)); break;
+      case 'message': {
+        const fd = new FormData();
+        fd.append('to', op.to);
+        if (op.text) fd.append('text', op.text);
+        await attachFiles(fd, op.attachments);
+        await api('POST', '/api/messages', fd, true);
+        break;
+      }
+      case 'msg-like': await api('POST', '/api/messages/' + encodeURIComponent(op.target) + '/like'); break;
+      case 'msg-reply': await api('POST', '/api/messages/' + encodeURIComponent(op.target) + '/reply', { text: op.text }); break;
+      case 'msg-forward': await api('POST', '/api/messages/' + encodeURIComponent(op.target) + '/forward', { to: op.toUserId }); break;
+      case 'profile': await api('PATCH', '/api/users/me', { name: op.name, bio: op.bio, avatar: op.avatar }); break;
+      default: break;
+    }
+  }
+
+  async function attachFiles(fd, attachments) {
+    for (const a of (attachments || [])) {
+      if (a.file) { fd.append('file', a.file, a.name || 'attachment'); continue; }
+      if (a.url && a.url.startsWith('data:')) { fd.append('file', dataURLtoBlob(a.url), a.name || 'attachment'); continue; }
+      // already-uploaded server attachments are not re-uploaded
+    }
+  }
+
+  function dataURLtoBlob(dataURL) {
+    const [meta, b64] = String(dataURL).split(',');
+    const mime = (meta.match(/:(.*?);/) || [])[1] || 'application/octet-stream';
+    const bin = atob(b64 || '');
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
+
+  /* cached local copy for instant paint + offline reading */
+  function loadCache() {
+    const c = safeGet(CACHE_KEY, null);
+    state.users = (c && Array.isArray(c.users)) ? c.users : [];
+    state.posts = (c && Array.isArray(c.posts)) ? c.posts : [];
+    state.threads = (c && Array.isArray(c.threads)) ? c.threads : [];
   }
   function persistDemo() {
-    safeSet(KEYS.demo, { users: state.users, posts: state.posts, threads: state.threads });
+    safeSet(CACHE_KEY, { users: state.users, posts: state.posts, threads: state.threads });
   }
   function loadAuth() {
     const a = safeGet(KEYS.auth, null);
@@ -263,7 +293,7 @@
     const ai = safeGet(KEYS.ai, null);
     if (ai) state.aiSettings = Object.assign(state.aiSettings, ai);
   }
-  const useApi = () => !!apiBase() && !state.forceDemo;
+  const useApi = () => !!apiBase();
 
   function findUser(id) {
     return state.users.find(u => u.id === id) || {
@@ -291,11 +321,12 @@
     el.addEventListener('click', remove);
   }
   function flagFallback(message) {
+    state.offline = true;
     if (!state.fallbackNotified) {
-      toast(message || 'Backend unavailable — using local demo data.', 'error');
+      toast(message || 'You’re offline. Changes are saved locally and will sync automatically.', 'error');
       state.fallbackNotified = true;
     }
-    state.forceDemo = true;
+    updateChrome();
   }
   function applyTheme(theme) {
     state.theme = theme;
@@ -322,7 +353,11 @@
       headers: headers,
       body: isForm ? body : (body !== undefined ? JSON.stringify(body) : undefined)
     });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (!res.ok) {
+      let msg = 'HTTP ' + res.status;
+      try { const j = await res.json(); if (j && j.error) msg = j.error; } catch (_) {}
+      throw new Error(msg);
+    }
     return res.json();
   }
   function formDataFrom(text, attachments, extra) {
@@ -334,25 +369,44 @@
     });
     return fd;
   }
-  async function syncFromAPI() {
-    if (!useApi()) return;
+  function dataSnapshot() {
+    try { return JSON.stringify({ u: state.users, p: state.posts, t: state.threads }); } catch (_) { return ''; }
+  }
+  async function syncFromAPI(quiet) {
+    if (!useApi() || !navigator.onLine) return;
     try {
       const [usersRes, postsRes] = await Promise.all([api('GET', '/api/users'), api('GET', '/api/posts')]);
-      if (Array.isArray(usersRes.users) && usersRes.users.length) state.users = usersRes.users;
+      if (Array.isArray(usersRes.users)) state.users = usersRes.users;
       if (Array.isArray(postsRes.posts)) state.posts = postsRes.posts;
-      await Promise.all(state.users.filter(u => u.id !== (state.user && state.user.id)).slice(0, 12).map(async (u) => {
+      const before = dataSnapshot();
+      await Promise.all(state.users.filter(u => u.id !== (state.user && state.user.id)).map(async (u) => {
         try {
           const r = await api('GET', '/api/messages?with=' + encodeURIComponent(u.id));
-          if (Array.isArray(r.messages) && r.messages.length) {
-            const t = findThread(u.id);
-            t.messages = r.messages;
-          }
+          const t = findThread(u.id);
+          t.messages = Array.isArray(r.messages) ? r.messages : [];
         } catch (_) { /* individual conversation failure is not fatal */ }
       }));
+      state.offline = false;
       persistDemo();
+      const snap = dataSnapshot();
+      if (quiet) {
+        if (snap !== sync.lastSnapshot) { sync.lastSnapshot = snap; safeRerender(); }
+      } else { sync.lastSnapshot = snap; }
+      updateChrome();
     } catch (err) {
-      flagFallback();
+      state.offline = true;
+      updateChrome();
+      if (!quiet) flagFallback();
     }
+  }
+
+  /* Quiet realtime refresh — re-renders only when something actually changed */
+  let pollTimer = null;
+  function startRealtime() {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(() => {
+      if (state.user && document.visibilityState === 'visible' && navigator.onLine && !sync.flushing) syncFromAPI(true);
+    }, 8000);
   }
 
   /* ------------------------------------------------------------------
@@ -369,20 +423,12 @@
     });
     $('#auth-title').textContent = mode === 'login' ? 'Welcome back' : 'Join the community';
     $('#auth-subtitle').textContent = mode === 'login'
-      ? 'Sign in to continue to your community.'
+      ? 'Log in to continue to your community.'
       : 'Create your Carmichael Collegiate account.';
-    $('#auth-submit').textContent = mode === 'login' ? 'Sign in' : 'Create account';
+    $('#auth-submit').textContent = mode === 'login' ? 'Log in' : 'Create account';
     $('#name-field').hidden = mode !== 'register';
     $('#auth-password').setAttribute('autocomplete', mode === 'login' ? 'current-password' : 'new-password');
     $('#auth-error').hidden = true;
-  }
-
-  function makeDemoUser(name, email, role) {
-    return {
-      id: 'u1', name: name || email.split('@')[0].replace(/[._-]/g, ' '),
-      email: email, role: role || (isAdmin({ email: email }) ? 'admin' : 'member'),
-      online: true, bio: 'Community member', avatar: avatarURI(name || email, 1)
-    };
   }
 
   async function authenticate(payload, mode) {
@@ -392,32 +438,22 @@
     btn.disabled = true;
     btn.textContent = 'Please wait…';
     try {
-      if (useApi()) {
-        const res = await api('POST', mode === 'register' ? '/api/auth/register' : '/api/auth/login', payload);
-        state.token = res.token || '';
-        state.user = res.user || { email: payload.email };
-        saveAuth();
-        await syncFromAPI();
-      } else {
-        state.token = 'demo-session';
-        state.user = makeDemoUser(payload.name, payload.email);
-        // Keep the seeded admin identity when exploring as the demo admin.
-        const seeded = state.users.find(u => u.email && u.email.toLowerCase() === String(payload.email).toLowerCase());
-        if (seeded) state.user = Object.assign({}, seeded);
-        saveAuth();
-      }
+      // Account creation + login always go straight to the server — never saved locally.
+      if (!useApi()) throw new Error('Server not configured');
+      const res = await api('POST', mode === 'register' ? '/api/auth/register' : '/api/auth/login', payload);
+      state.token = res.token || '';
+      state.user = res.user || { email: payload.email };
+      saveAuth();
+      await syncFromAPI();
+      await flushQueue();
       enterApp();
       toast('Welcome, ' + String(state.user.name || 'there').split(' ')[0] + '!', 'success');
     } catch (error) {
-      if (useApi()) flagFallback('Could not reach the server — signed you in locally instead.');
-      state.token = 'demo-session';
-      state.user = makeDemoUser(payload.name, payload.email);
-      saveAuth();
-      enterApp();
-      toast('Signed in with local demo data.', 'success');
+      errEl.textContent = error && error.message ? error.message : 'Could not reach the server. Please try again.';
+      errEl.hidden = false;
     } finally {
       btn.disabled = false;
-      btn.textContent = mode === 'login' ? 'Sign in' : 'Create account';
+      btn.textContent = mode === 'login' ? 'Log in' : 'Create account';
     }
   }
 
@@ -465,23 +501,17 @@
           client_id: clientId,
           callback: async (response) => {
             try {
-              if (useApi()) {
-                const res = await api('POST', '/api/auth/google', { idToken: response.credential });
-                state.token = res.token || '';
-                state.user = res.user;
-              } else {
-                state.token = 'demo-session';
-                state.user = makeDemoUser('Google User', 'google.user@ccscr.edu', 'member');
-              }
+              if (!useApi()) throw new Error('Server not configured');
+              const res = await api('POST', '/api/auth/google', { idToken: response.credential });
+              state.token = res.token || '';
+              state.user = res.user;
               saveAuth();
+              await syncFromAPI();
+              await flushQueue();
               enterApp();
               toast('Signed in with Google.', 'success');
-            } catch (_) {
-              flagFallback('Google sign-in unavailable — using local demo data.');
-              state.token = 'demo-session';
-              state.user = makeDemoUser('Google User', 'google.user@ccscr.edu', 'member');
-              saveAuth();
-              enterApp();
+            } catch (err) {
+              toast('Google sign-in failed. Please try again.', 'error');
             }
           }
         });
@@ -537,13 +567,16 @@
     const me = state.user || {};
     const hour = new Date().getHours();
     const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-    const notices = state.posts.filter(p => p.notice || (p.author && p.author.role === 'admin')).length;
+    const posts = state.posts.filter(p => p.kind !== 'note');
+    const notes = state.posts.filter(p => p.kind === 'note');
+    const notices = state.posts.filter(p => p.kind !== 'note' && (p.notice || (p.author && p.author.role === 'admin'))).slice(0, 4);
     const msgCount = state.threads.reduce((n, t) => n + t.messages.length, 0);
+    const photos = state.posts.reduce((acc, p) => acc.concat((p.attachments || []).filter(a => a.resourceType === 'image' || /\.(png|jpe?g|gif|webp)$/i.test(a.name || ''))), []).slice(0, 8);
     const stats = [
       { label: 'Community members', num: state.users.length, icon: 'users', trend: 'Active' },
-      { label: 'Published notices', num: notices, icon: 'notice', trend: 'This term' },
+      { label: 'Published notices', num: notices.length, icon: 'notice', trend: 'This term' },
       { label: 'Messages', num: msgCount, icon: 'message', trend: 'In your threads' },
-      { label: 'Shared files', num: state.posts.reduce((n, p) => n + ((p.attachments || []).length), 0), icon: 'file', trend: 'Across posts' }
+      { label: 'Shared notes', num: notes.length, icon: 'note', trend: 'Study materials' }
     ];
     const recentPeople = state.users.filter(u => u.id !== me.id).slice(0, 4);
 
@@ -565,23 +598,35 @@
             '<button data-action="gallery-mode" data-mode="list" class="' + (state.gallery ? '' : 'is-active') + '" aria-label="List view" title="List view">' + icon('list') + '</button>' +
             '<button data-action="gallery-mode" data-mode="grid" class="' + (state.gallery ? 'is-active' : '') + '" aria-label="Gallery view" title="Gallery view">' + icon('grid') + '</button>' +
           '</div></div>' +
-        (state.posts.length ? state.posts.map(postHTML).join('') : emptyState('Nothing published yet', 'Be the first to share an update.')) +
+        (posts.length ? posts.map(postHTML).join('') : emptyState('Nothing published yet', 'Be the first to share an update.')) +
       '</div>' +
 
       '<aside class="side-stack">' +
+        '<div class="card"><div class="card__head"><h3>Latest notices</h3><a href="#/notices" data-action="navigate" data-route="#/notices" class="tiny muted">View all</a></div>' +
+        '<div class="card__body"><div class="mini-list">' + (notices.length ? notices.map(p =>
+          '<a class="mini-person" href="#/notices" data-action="navigate" data-route="#/notices">' + icon('notice') +
+          '<div><strong>' + esc(firstLine(p.text) || 'Notice') + '</strong><small>' + esc((p.author && p.author.name) || 'Staff') + ' · ' + ago(p.createdAt) + '</small></div></a>'
+        ).join('') : '<p class="tiny muted">No notices yet.</p>') + '</div></div></div>' +
+
+        '<div class="card"><div class="card__head"><h3>Shared photos</h3><a href="#/notes" data-action="navigate" data-route="#/notes" class="tiny muted">View all</a></div>' +
+        '<div class="card__body">' + (photos.length ? '<div class="photo-strip">' + photos.map(a =>
+          '<img src="' + esc(a.url) + '" alt="' + esc(a.name || '') + '" data-action="view-image" data-url="' + esc(a.url) + '" loading="lazy" />'
+        ).join('') + '</div>' : '<p class="tiny muted">No photos shared yet.</p>') + '</div></div>' +
+
+        '<div class="card"><div class="card__head"><h3>Quick links</h3></div><div class="card__body"><div class="quick-links">' +
+          '<a class="quick-link" href="#/notices" data-action="navigate" data-route="#/notices">' + icon('notice') + ' Read latest notices</a>' +
+          '<a class="quick-link" href="#/messages" data-action="navigate" data-route="#/messages">' + icon('message') + ' Open your inbox</a>' +
+          '<a class="quick-link" href="#/notes" data-action="navigate" data-route="#/notes">' + icon('note') + ' Shared notes</a>' +
+          '<a class="quick-link" href="#/people" data-action="navigate" data-route="#/people">' + icon('users') + ' Browse people</a>' +
+          (isAdmin(me) ? '<a class="quick-link" href="#/admin" data-action="navigate" data-route="#/admin">' + icon('shield') + ' Administration</a>' : '') +
+        '</div></div></div>' +
+
         '<div class="card"><div class="card__head"><h3>People online</h3><a href="#/people" data-action="navigate" data-route="#/people" class="tiny muted">View all</a></div>' +
         '<div class="card__body"><div class="mini-list">' + recentPeople.map(u =>
           '<div class="mini-person">' + avatarImg(u, 'avatar--sm') + '<div><strong>' + esc(u.name) + '</strong>' +
           '<small>' + esc(u.role || 'member') + (u.online ? ' · online' : '') + '</small></div>' +
           (u.online ? '<span class="online-dot"></span>' : '') + '</div>'
         ).join('') + '</div></div></div>' +
-
-        '<div class="card"><div class="card__head"><h3>Quick links</h3></div><div class="card__body"><div class="quick-links">' +
-          '<a class="quick-link" href="#/notices" data-action="navigate" data-route="#/notices">' + icon('notice') + ' Read latest notices</a>' +
-          '<a class="quick-link" href="#/messages" data-action="navigate" data-route="#/messages">' + icon('message') + ' Open your inbox</a>' +
-          '<a class="quick-link" href="#/profile" data-action="navigate" data-route="#/profile">' + icon('users') + ' Update your profile</a>' +
-          (isAdmin(me) ? '<a class="quick-link" href="#/admin" data-action="navigate" data-route="#/admin">' + icon('shield') + ' Administration</a>' : '') +
-        '</div></div></div>' +
 
         '<div class="card"><div class="card__head"><h3>Ask Leno Assist</h3></div><div class="card__body">' +
           '<p class="tiny muted" style="margin-top:0">Not sure where to go? Ask the assistant to take you there.</p>' +
@@ -619,7 +664,7 @@
       '<div class="inline-panel__row"><select class="input" id="forward-user-' + esc(post.id) + '">' +
       state.users.filter(u => u.id !== me.id).map(u => '<option value="' + esc(u.id) + '">' + esc(u.name) + '</option>').join('') +
       '</select><input class="input" id="forward-text-' + esc(post.id) + '" placeholder="Add a note (optional)" />' +
-      '<button class="btn btn--primary btn--sm" data-action="post-forward-send" data-id="' + esc(post.id) + '">Send</button></div></div>' : '';
+      '<button class="btn btn--primary btn--sm btn--icon" data-action="post-forward-send" data-id="' + esc(post.id) + '" aria-label="Forward" title="Forward">' + icon('send') + '</button></div></div>' : '';
     const menuOpen = state.openMenu === post.id;
     const replies = (post.replies || []).map(r =>
       '<div class="reply">' + avatarImg(r.author, 'avatar--sm') + '<div class="reply__bubble"><strong>' + esc((r.author && r.author.name) || 'Member') +
@@ -631,20 +676,20 @@
         '<div class="post__meta"><strong>' + esc((post.author && post.author.name) || 'Community member') +
         (post.notice ? '<span class="post__role">Official notice</span>' : '') + '</strong>' +
         '<small title="' + esc(fullTime(post.createdAt)) + '">' + esc((post.author && post.author.role) || 'member') + ' · ' + ago(post.createdAt) + '</small></div>' +
-        '<div class="post__more-wrap"><button class="icon-btn" data-action="post-more" data-id="' + esc(post.id) + '" aria-label="More options">' + icon('more') + '</button>' +
+        '<div class="post__more-wrap"><button class="icon-btn" data-action="post-more" data-id="' + esc(post.id) + '" aria-label="More options" title="More options">' + icon('more') + '</button>' +
         (menuOpen ? '<div class="menu-pop">' +
-          '<button data-action="post-copy-link" data-id="' + esc(post.id) + '">' + icon('link') + ' Copy link</button>' +
-          (canDelete ? '<button class="danger" data-action="post-delete" data-id="' + esc(post.id) + '">' + icon('trash') + ' Delete post</button>' : '') +
+          '<button data-action="post-copy-link" data-id="' + esc(post.id) + '" aria-label="Copy link" title="Copy link">' + icon('copy') + '</button>' +
+          (canDelete ? '<button class="danger" data-action="post-delete" data-id="' + esc(post.id) + '" aria-label="Delete post" title="Delete post">' + icon('trash') + '</button>' : '') +
           '</div>' : '') + '</div></div>' +
       '<p class="post__text">' + esc(post.text) + '</p>' +
       attachmentsHTML(post.attachments, state.gallery) +
       '<div class="post__actions">' +
-        '<button class="action-btn' + (liked ? ' is-liked' : '') + '" data-action="post-like" data-id="' + esc(post.id) + '">' +
+        '<button class="action-btn' + (liked ? ' is-liked' : '') + '" data-action="post-like" data-id="' + esc(post.id) + '" aria-label="Like" title="Like">' +
           icon('heart') + '<span>' + (post.likeCount || (post.likes || []).length || 0) + '</span></button>' +
-        '<button class="action-btn" data-action="post-comment" data-id="' + esc(post.id) + '">' + icon('comment') + ' Comment' +
-          ((post.replies || []).length ? ' · ' + post.replies.length : '') + '</button>' +
-        '<button class="action-btn" data-action="post-forward" data-id="' + esc(post.id) + '">' + icon('forward') + ' Forward' +
-          (post.forwards ? ' · ' + post.forwards : '') + '</button>' +
+        '<button class="action-btn" data-action="post-comment" data-id="' + esc(post.id) + '" aria-label="Comment" title="Comment">' + icon('comment') +
+          '<span>' + ((post.replies || []).length || '') + '</span></button>' +
+        '<button class="action-btn" data-action="post-forward" data-id="' + esc(post.id) + '" aria-label="Forward" title="Forward">' + icon('forward') +
+          '<span>' + (post.forwards || '') + '</span></button>' +
       '</div>' + forwardPanel +
       ((post.replies || []).length ? '<div class="replies">' + replies + '</div>' : '') +
       '</article>';
@@ -660,33 +705,25 @@
     post.likeCount = post.likes.length;
     persistDemo();
     rerender();
-    if (useApi()) {
-      try { const r = await api('POST', '/api/posts/' + encodeURIComponent(id) + '/like'); if (r.post) Object.assign(post, r.post); }
-      catch (_) { flagFallback(); }
-    }
+    enqueue({ op: 'post-like', target: id });
   }
   async function publishPost() {
     const input = $('#composer-input');
     const text = input ? input.value.trim() : '';
-    if (!text && !state.composerAttachments.length) { toast('Write something or attach a file first.', 'error'); return; }
+    const attachments = state.composerAttachments.slice();
+    if (!text && !attachments.length) { toast('Write something or attach a file first.', 'error'); return; }
     const post = {
-      id: uid('p'), author: state.user, text: text,
-      attachments: state.composerAttachments.slice(), likes: [], likeCount: 0,
-      replies: [], forwards: 0, createdAt: new Date().toISOString(), notice: false
+      id: uid('p'), author: state.user, text: text, kind: 'post', title: '',
+      attachments: attachments.map(a => Object.assign({}, a, { file: undefined })), likes: [], likeCount: 0,
+      replies: [], forwards: 0, createdAt: new Date().toISOString(), notice: false, pending: true
     };
     state.posts.unshift(post);
     state.composerAttachments = [];
-    input.value = '';
+    if (input) input.value = '';
     persistDemo();
     rerender();
     toast('Published to the community feed.', 'success');
-    if (useApi()) {
-      try {
-        const fd = formDataFrom(text, post.attachments);
-        const r = await api('POST', '/api/posts', fd, true);
-        if (r.post) Object.assign(post, r.post, { author: state.user });
-      } catch (_) { flagFallback(); }
-    }
+    enqueue({ op: 'post', kind: 'post', text: text, attachments: attachments.map(a => Object.assign({}, a)) });
   }
   async function sendReply(id) {
     const input = $('#reply-input-' + CSS.escape(id));
@@ -699,10 +736,7 @@
     state.openPanel = null;
     persistDemo();
     rerender();
-    if (useApi()) {
-      try { const r = await api('POST', '/api/posts/' + encodeURIComponent(id) + '/reply', { text: text }); if (r.post) Object.assign(post, r.post, { author: post.author }); }
-      catch (_) { flagFallback(); }
-    }
+    enqueue({ op: 'post-reply', target: id, text: text });
     const box = $('#comment-modal');
     if (box && box.classList.contains('is-on')) renderCommentsBox(id);
   }
@@ -761,10 +795,7 @@
     persistDemo();
     rerender();
     toast('Post forwarded to ' + findUser(to).name + '.', 'success');
-    if (useApi()) {
-      try { await api('POST', '/api/posts/' + encodeURIComponent(id) + '/forward', { text: note, toUserId: to }); }
-      catch (_) { flagFallback(); }
-    }
+    enqueue({ op: 'post-forward', target: id, toUserId: to, text: note });
   }
   async function deletePost(id) {
     state.posts = state.posts.filter(p => p.id !== id);
@@ -772,17 +803,14 @@
     persistDemo();
     rerender();
     toast('Post deleted.');
-    if (useApi()) {
-      try { await api('DELETE', '/api/posts/' + encodeURIComponent(id)); }
-      catch (_) { flagFallback(); }
-    }
+    enqueue({ op: 'post-delete', target: id });
   }
 
   /* ------------------------------------------------------------------
      9. Page: Notices
      ------------------------------------------------------------------ */
   function renderNotices() {
-    const notices = state.posts.filter(p => p.notice || (p.author && (p.author.role === 'admin' || p.author.role === 'teacher')))
+    const notices = state.posts.filter(p => p.kind !== 'note' && (p.notice || (p.author && (p.author.role === 'admin' || p.author.role === 'teacher'))))
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     const list = notices.length ? '<div class="notice-list">' + notices.map(p =>
       '<article class="card notice"><div class="notice__icon">' + icon('notice') + '</div>' +
@@ -797,9 +825,72 @@
   }
   function firstLine(text) { const s = String(text || '').split('\n')[0]; return s.length > 70 ? s.slice(0, 70) + '…' : s; }
 
+
+  /* ------------------------------------------------------------------
+     9b. Page: Notes (upload + shared study materials)
+     ------------------------------------------------------------------ */
+  function renderNotes() {
+    const me = state.user || {};
+    const notes = state.posts.filter(p => p.kind === 'note').sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    const chips = state.noteAttachments.map((a, i) =>
+      '<span class="attachment-chip">' + (a.resourceType === 'image' ? '<img src="' + esc(a.url) + '" alt="" />' : icon('file')) +
+      '<span class="attachment-chip__name">' + esc(a.name) + '</span>' +
+      '<button data-action="note-remove" data-index="' + i + '" aria-label="Remove attachment">' + icon('close') + '</button></span>'
+    ).join('');
+    const composer =
+      '<div class="card composer" id="note-composer"><div class="composer__top">' + avatarImg(me) +
+        '<div style="flex:1;display:flex;flex-direction:column;gap:8px">' +
+        '<input id="note-title" class="input" placeholder="Note title…" aria-label="Note title" />' +
+        '<textarea id="note-caption" class="composer__input" placeholder="Write your note…" aria-label="Note caption"></textarea>' +
+        '</div></div>' +
+        '<div id="note-attachments" class="attachment-strip">' + chips + '</div>' +
+        '<div class="composer__foot"><div class="composer__tools">' +
+          '<button class="tool-btn tool-btn--icon" data-action="note-attach" aria-label="Attach a file" title="Attach a file">' + icon('clip') + '</button>' +
+          '<button class="tool-btn tool-btn--icon" data-action="note-image" aria-label="Attach a photo" title="Attach a photo">' + icon('image') + '</button>' +
+        '</div><button class="btn btn--primary btn--sm" data-action="note-publish">' + icon('send') + '</button></div></div>';
+    const list = notes.length ? '<div class="notes-grid">' + notes.map(n =>
+      '<article class="card note-card" data-post="' + esc(n.id) + '">' +
+        '<div class="note-card__head"><strong>' + esc(n.title || firstLine(n.text) || 'Untitled note') + '</strong>' +
+          (n.pending ? '<span class="pill">Syncing…</span>' : '') + '</div>' +
+        (n.text ? '<p class="note-card__text">' + esc(n.text) + '</p>' : '') +
+        (n.attachments && n.attachments.length ? '<div class="note-card__files">' + n.attachments.map(attachmentHTML).join('') + '</div>' : '') +
+        '<div class="note-card__meta">' + esc((n.author && n.author.name) || 'Member') + ' · ' + ago(n.createdAt) + '</div>' +
+        '<div class="note-card__actions">' +
+          '<button class="icon-btn' + ((n.likes || []).includes(me.id) ? ' is-liked' : '') + '" data-action="post-like" data-id="' + esc(n.id) + '" aria-label="Like" title="Like">' + icon('heart') + '<span>' + (n.likeCount || (n.likes || []).length || 0) + '</span></button>' +
+          '<button class="icon-btn" data-action="note-download" data-url="' + esc((n.attachments && n.attachments[0] && n.attachments[0].url) || '') + '" aria-label="Download" title="Download"' + ((n.attachments && n.attachments[0]) ? '' : ' hidden') + '>' + icon('download') + '</button>' +
+        '</div></article>').join('') + '</div>'
+      : emptyState('No notes yet', 'Upload a note, photo or file to share with everyone.');
+    return '<div class="page"><div class="page-head"><div><h1>Notes</h1>' +
+      '<p>Study materials, photos and files shared with the whole school.</p></div>' +
+      '<span class="pill">' + notes.length + ' shared</span></div>' + composer + list + '</div>';
+  }
+
+  async function publishNote() {
+    const titleEl = $('#note-title');
+    const capEl = $('#note-caption');
+    const title = titleEl ? titleEl.value.trim() : '';
+    const text = capEl ? capEl.value.trim() : '';
+    const attachments = state.noteAttachments.slice();
+    if (!title && !text && !attachments.length) { toast('Write something or attach a file first.', 'error'); return; }
+    const note = {
+      id: uid('n'), author: state.user, kind: 'note', title: title, text: text,
+      attachments: attachments.map(a => Object.assign({}, a, { file: undefined })), likes: [], likeCount: 0,
+      replies: [], forwards: 0, createdAt: new Date().toISOString(), notice: false, pending: true
+    };
+    state.posts.unshift(note);
+    state.noteAttachments = [];
+    if (titleEl) titleEl.value = '';
+    if (capEl) capEl.value = '';
+    persistDemo();
+    rerender();
+    toast('Note shared.', 'success');
+    enqueue({ op: 'note', kind: 'note', title: title, text: text, attachments: attachments.map(a => Object.assign({}, a)) });
+  }
+
   /* ------------------------------------------------------------------
      10. Page: Messages
      ------------------------------------------------------------------ */
+  /* WhatsApp-style messenger -------------------------------------------- */
   function renderMessages() {
     const me = state.user || {};
     const others = state.users.filter(u => u.id !== me.id);
@@ -821,84 +912,97 @@
 
     let threadHTML;
     if (!active) {
-      threadHTML = emptyState('No conversations yet', 'Other members will appear here.');
+      threadHTML = '<div class="card thread">' + emptyState('No conversations yet', 'Other members will appear here.') + '</div>';
     } else {
-      const msgs = thread.messages.map(m => {
-        const mine = (m.author && m.author.id) === me.id;
-        const liked = (m.likes || []).includes(me.id);
-        const fkey = 'forward:m:' + m.id;
-        const rkey = 'reply:m:' + m.id;
-        return '<div class="msg' + (mine ? ' is-mine' : '') + '">' + avatarImg(m.author, 'avatar--sm') +
-          '<div class="msg__bubble">' +
-          (m.replyTo ? '<div class="tiny muted" style="border-left:2px solid var(--border-strong);padding-left:8px;margin-bottom:6px">' +
-            esc((m.replyTo.author && m.replyTo.author.name) || 'Member') + ': ' + esc(firstLine(m.replyTo.text)) + '</div>' : '') +
-          (m.forwarded ? '<div class="tiny muted" style="font-weight:700;margin-bottom:4px">↻ Forwarded message</div>' : '') +
-          (m.attachments || []).map(attachmentHTML).join('') +
-          '<p>' + esc(m.text) + '</p>' +
-          '<div class="msg__meta"><span>' + clock(m.createdAt) + '</span>' +
-            '<button data-action="message-like" data-id="' + esc(m.id) + '" class="' + (liked ? 'is-liked' : '') + '">' +
-              '♥ ' + (m.likeCount || (m.likes || []).length || 0) + '</button>' +
-            '<button data-action="message-reply-toggle" data-id="' + esc(m.id) + '">Reply</button>' +
-            '<button data-action="message-forward-toggle" data-id="' + esc(m.id) + '">Forward</button>' +
-          '</div>' +
-          (state.openPanel === rkey ? '<div class="inline-panel"><div class="inline-panel__row">' +
-            '<input class="input" id="mreply-' + esc(m.id) + '" placeholder="Write a reply…" />' +
-            '<button class="btn btn--primary btn--sm" data-action="message-reply-send" data-id="' + esc(m.id) + '">Send</button></div></div>' : '') +
-          (state.openPanel === fkey ? '<div class="inline-panel"><div class="inline-panel__row">' +
-            '<select class="input" id="mforward-' + esc(m.id) + '">' + others.map(u =>
-              '<option value="' + esc(u.id) + '">' + esc(u.name) + '</option>').join('') + '</select>' +
-            '<button class="btn btn--primary btn--sm" data-action="message-forward-send" data-id="' + esc(m.id) + '">Send</button></div></div>' : '') +
-          '</div></div>';
-      }).join('');
+      const msgs = thread.messages.map(m => messageBubble(m, me, others)).join('');
       threadHTML = '<div class="card thread">' +
-        '<div class="thread__head">' + avatarImg(active) + '<div><strong>' + esc(active.name) + '</strong>' +
-        '<small>' + esc(active.role || 'member') + (active.online ? ' · online' : '') + '</small></div>' +
-        '<div style="flex:1"></div>' +
-        '<button class="icon-btn" data-action="message-call" aria-label="Start conversation" title="New conversation">' + icon('plus') + '</button></div>' +
+        '<div class="thread__head">' +
+          '<button class="icon-btn thread__back" data-action="conv-back" aria-label="Back to conversations">' + icon('back') + '</button>' +
+          avatarImg(active) + '<div><strong>' + esc(active.name) + '</strong>' +
+          '<small>' + esc(active.role || 'member') + (active.online ? ' · online' : '') + '</small></div>' +
+          '<div style="flex:1"></div></div>' +
         '<div class="thread__body" id="thread-body">' + (msgs || '<div class="empty">No messages yet — say hello.</div>') + '</div>' +
         '<div class="thread__foot"><div class="thread__attach" id="message-attachments">' + chips + '</div>' +
-        '<div class="thread__compose"><button class="icon-btn" data-action="message-attach" aria-label="Attach a file">' + icon('clip') + '</button>' +
-        '<input class="input" id="message-input" placeholder="Message ' + esc(String(active.name).split(' ')[0]) + '…" aria-label="Your message" />' +
-        '<button class="btn btn--primary btn--icon" data-action="message-send" aria-label="Send message">' + icon('send') + '</button></div></div></div>';
+        '<div class="thread__compose">' +
+          '<button class="icon-btn" data-action="message-attach" aria-label="Attach a file or photo" title="Attach a file or photo">' + icon('clip') + '</button>' +
+          '<button class="icon-btn" data-action="message-image" aria-label="Attach a photo" title="Attach a photo">' + icon('image') + '</button>' +
+          '<input class="input" id="message-input" placeholder="Message ' + esc(String(active.name).split(' ')[0]) + '…" aria-label="Your message" autocomplete="off" />' +
+          '<button class="btn btn--primary btn--icon" data-action="message-send" aria-label="Send message">' + icon('send') + '</button>' +
+        '</div></div></div>';
     }
 
-    return '<div class="page"><div class="page-head"><div><h1>Messages</h1>' +
-      '<p>Your conversations with the school community.</p></div>' +
+    return '<div class="page page--messages"><div class="page-head"><div><h1>Messages</h1>' +
+      '<p>Real-time chat with everyone at school.</p></div>' +
       '<span class="pill">' + conversations.length + ' conversations</span></div>' +
-      '<div class="msg-layout"><div class="card conv-list">' + conversations.map(u => {
-        const t = findThread(u.id).messages;
-        const last = t[t.length - 1];
-        return '<button class="conv' + (state.activeConv === u.id ? ' is-active' : '') + '" data-action="conv-select" data-id="' + esc(u.id) + '">' +
-          '<span class="avatar-wrap">' + avatarImg(u, 'avatar--sm') + (u.online ? '<span class="online-dot"></span>' : '') + '</span>' +
-          '<span class="conv__body"><strong>' + esc(u.name) + '</strong><small>' + esc(last ? (last.author && last.author.id === me.id ? 'You: ' : '') + firstLine(last.text) : 'No messages yet') + '</small></span>' +
-          '<span class="conv__time">' + (last ? ago(last.createdAt) : '') + '</span></button>';
-      }).join('') + '</div>' + threadHTML + '</div></div>';
+      '<div class="msg-layout' + (state.threadOpen ? ' is-thread-open' : '') + '">' +
+        '<div class="card conv-list">' + conversations.map(u => {
+          const t = findThread(u.id).messages;
+          const last = t[t.length - 1];
+          return '<button class="conv' + (state.activeConv === u.id ? ' is-active' : '') + '" data-action="conv-select" data-id="' + esc(u.id) + '">' +
+            '<span class="avatar-wrap">' + avatarImg(u, 'avatar--sm') + (u.online ? '<span class="online-dot"></span>' : '') + '</span>' +
+            '<span class="conv__body"><strong>' + esc(u.name) + '</strong><small>' + esc(last ? (last.author && last.author.id === me.id ? 'You: ' : '') + firstLine(last.text) : 'No messages yet') + '</small></span>' +
+            '<span class="conv__time">' + (last ? ago(last.createdAt) : '') + '</span></button>';
+        }).join('') + '</div>' + threadHTML +
+      '</div></div>';
   }
 
-  async function sendMessage() {
+  /* Single chat bubble — icon-only actions, inside-bubble timestamp */
+  function messageBubble(m, me, others) {
+    const mine = (m.author && m.author.id) === me.id;
+    const liked = (m.likes || []).includes(me.id);
+    const fkey = 'forward:m:' + m.id;
+    const rkey = 'reply:m:' + m.id;
+    const likeCount = m.likeCount || (m.likes || []).length || 0;
+    const replies = (m.replies || []).map(r =>
+      '<div class="msg__reply"><strong>' + esc((r.author && r.author.name) || 'Member') + '</strong> ' + esc(firstLine(r.text)) + '</div>').join('');
+    return '<div class="msg' + (mine ? ' is-mine' : '') + '" data-msg="' + esc(m.id) + '">' +
+      (!mine ? avatarImg(m.author, 'avatar--sm') : '') +
+      '<div class="msg__bubble">' +
+        (m.replyTo ? '<div class="msg__quote"><strong>' + esc((m.replyTo.author && m.replyTo.author.name) || 'Member') + '</strong>' + esc(firstLine(m.replyTo.text)) + '</div>' : '') +
+        (m.forwarded ? '<div class="msg__forwarded">' + icon('forward') + ' Forwarded</div>' : '') +
+        (m.attachments || []).map(attachmentHTML).join('') +
+        (m.text ? '<p>' + esc(m.text) + '</p>' : '') +
+        (replies ? '<div class="msg__replies">' + replies + '</div>' : '') +
+        '<div class="msg__meta"><span class="msg__time">' + clock(m.createdAt) + '</span>' + (mine ? '<span class="msg__ticks">' + icon('checks') + '</span>' : '') + '</div>' +
+      '</div>' +
+      '<div class="msg__actions">' +
+        '<button class="icon-btn" data-action="message-like" data-id="' + esc(m.id) + '" aria-label="Like" title="Like" class="' + (liked ? 'is-liked' : '') + '">' + icon('heart') + (likeCount ? '<span class="badge-num">' + likeCount + '</span>' : '') + '</button>' +
+        '<button class="icon-btn" data-action="message-reply-toggle" data-id="' + esc(m.id) + '" aria-label="Reply" title="Reply">' + icon('reply') + '</button>' +
+        '<button class="icon-btn" data-action="message-forward-toggle" data-id="' + esc(m.id) + '" aria-label="Forward" title="Forward">' + icon('forward') + '</button>' +
+      '</div>' +
+      (state.openPanel === rkey ? '<div class="inline-panel"><div class="inline-panel__row">' +
+        '<input class="input" id="mreply-' + esc(m.id) + '" placeholder="Write a reply…" />' +
+        '<button class="btn btn--primary btn--sm btn--icon" data-action="message-reply-send" data-id="' + esc(m.id) + '" aria-label="Send reply">' + icon('send') + '</button></div></div>' : '') +
+      (state.openPanel === fkey ? '<div class="inline-panel"><div class="inline-panel__row">' +
+        '<select class="input" id="mforward-' + esc(m.id) + '">' + others.map(u =>
+          '<option value="' + esc(u.id) + '">' + esc(u.name) + '</option>').join('') + '</select>' +
+        '<button class="btn btn--primary btn--sm btn--icon" data-action="message-forward-send" data-id="' + esc(m.id) + '" aria-label="Forward">' + icon('send') + '</button></div></div>' : '') +
+      '</div>';
+  }
+
+  /* Every action: apply instantly + queue to server (offline-safe) */
+  function sendMessage() {
     if (!state.activeConv) return;
     const input = $('#message-input');
     const text = input ? input.value.trim() : '';
-    if (!text && !state.messageAttachments.length) { toast('Type a message first.', 'error'); return; }
+    const attachments = state.messageAttachments.slice();
+    if (!text && !attachments.length) { toast('Type a message first.', 'error'); return; }
+    if (input) input.value = '';
     const t = findThread(state.activeConv);
+    const tempId = uid('m');
     const message = {
-      id: uid('m'), author: state.user, to: state.activeConv, text: text,
-      attachments: state.messageAttachments.slice(), likes: [], likeCount: 0, forwards: 0,
-      createdAt: new Date().toISOString()
+      id: tempId, author: state.user, to: state.activeConv, text: text,
+      attachments: attachments.map(a => Object.assign({}, a, { file: undefined })), likes: [], likeCount: 0, forwards: 0,
+      createdAt: new Date().toISOString(), pending: true
     };
     t.messages.push(message);
     state.messageAttachments = [];
     persistDemo();
     rerender();
     scrollThreadToBottom();
-    if (useApi()) {
-      try {
-        const fd = formDataFrom(text, message.attachments, { to: state.activeConv });
-        const r = await api('POST', '/api/messages', fd, true);
-        if (r.message) Object.assign(message, r.message, { author: state.user });
-      } catch (_) { flagFallback(); }
-    }
+    enqueue({ op: 'message', to: state.activeConv, text: text, attachments: attachments.map(a => Object.assign({}, a)) });
   }
+
   function toggleMessageLike(id) {
     let found = null;
     state.threads.forEach(t => t.messages.forEach(m => { if (m.id === id) found = m; }));
@@ -910,7 +1014,9 @@
     persistDemo();
     rerender();
     scrollThreadToBottom();
+    enqueue({ op: 'msg-like', target: id });
   }
+
   function sendMessageReply(id) {
     const input = $('#mreply-' + CSS.escape(id));
     const text = input ? input.value.trim() : '';
@@ -918,36 +1024,39 @@
     let source = null, thread = null;
     state.threads.forEach(t => t.messages.forEach(m => { if (m.id === id) { source = m; thread = t; } }));
     if (!source || !thread) return;
-    thread.messages.push({
-      id: uid('m'), author: state.user, to: thread.userId, text: text,
-      attachments: [], likes: [], likeCount: 0, forwards: 0, createdAt: new Date().toISOString(),
-      replyTo: { author: source.author, text: source.text }
-    });
+    const targetId = id;
+    source.replies = source.replies || [];
+    source.replies.push({ id: uid('r'), author: state.user, text: text, createdAt: new Date().toISOString() });
     state.openPanel = null;
     persistDemo();
     rerender();
     scrollThreadToBottom();
+    enqueue({ op: 'msg-reply', target: targetId, text: text });
   }
+
   function sendMessageForward(id) {
     const to = ($('#mforward-' + CSS.escape(id)) || {}).value;
     if (!to) return;
     let source = null;
     state.threads.forEach(t => t.messages.forEach(m => { if (m.id === id) source = m; }));
     if (!source) return;
-    const target = findThread(to);
-    target.messages.push({
+    // optimistic local copy in the destination thread
+    findThread(to).messages.push({
       id: uid('m'), author: state.user, to: to, text: source.text,
       attachments: (source.attachments || []).slice(), likes: [], likeCount: 0, forwards: 0,
-      createdAt: new Date().toISOString(), forwarded: true
+      createdAt: new Date().toISOString(), forwarded: true, pending: true
     });
     source.forwards = (source.forwards || 0) + 1;
     state.activeConv = to;
+    state.threadOpen = true;
     state.openPanel = null;
     persistDemo();
     rerender();
     scrollThreadToBottom();
-    toast('Message forwarded to ' + findUser(to).name + '.', 'success');
+    toast('Forwarded to ' + findUser(to).name + '.', 'success');
+    enqueue({ op: 'msg-forward', target: id, toUserId: to });
   }
+
   function scrollThreadToBottom() {
     const body = $('#thread-body');
     if (body) body.scrollTop = body.scrollHeight;
@@ -1016,14 +1125,10 @@
         '<label class="switch"><input type="checkbox" id="ai-autonav"' + (a.autoNav ? ' checked' : '') + ' /><span class="switch__track"></span></label></div>' +
         '<div class="setting-row"><div class="setting-row__text"><strong>Suggestion chips</strong><small>Show quick prompts in the assistant panel.</small></div>' +
         '<label class="switch"><input type="checkbox" id="ai-suggestions"' + (a.suggestions ? ' checked' : '') + ' /><span class="switch__track"></span></label></div>' +
-        '<div class="setting-row"><div class="setting-row__text"><strong>Reply hints</strong><small>Answer common questions locally when offline.</small></div>' +
-        '<label class="switch"><input type="checkbox" id="ai-quick"' + (a.quickReplies ? ' checked' : '') + ' /><span class="switch__track"></span></label></div>' +
         '<div style="padding-top:16px"><button class="btn btn--primary" data-action="ai-save-settings">Save AI settings</button></div>' +
       '</div></div>' +
 
       '<div class="card"><div class="card__head"><h3>Workspace data</h3></div><div class="card__body">' +
-        '<div class="setting-row"><div class="setting-row__text"><strong>Demo data</strong><small>Restore the original sample posts, messages and people.</small></div>' +
-        '<button class="btn btn--ghost btn--sm" data-action="reset-demo">Reset</button></div>' +
         '<div class="setting-row"><div class="setting-row__text"><strong>Session</strong><small>' + esc(state.user && state.user.email) + '</small></div>' +
         '<button class="btn btn--danger btn--sm" data-action="logout">Sign out</button></div>' +
       '</div></div>' +
@@ -1064,6 +1169,7 @@
     '#/notices':   { title: 'Notices',   root: 'Workspace', render: renderNotices },
     '#/messages':  { title: 'Messages',  root: 'Workspace', render: renderMessages },
     '#/people':    { title: 'People',    root: 'Workspace', render: renderPeople },
+    '#/notes':     { title: 'Notes',     root: 'Workspace', render: renderNotes },
     '#/profile':   { title: 'Profile',   root: 'Personal',  render: renderProfile },
     '#/settings':  { title: 'Settings',  root: 'Personal',  render: renderSettings },
     '#/admin':     { title: 'Admin',     root: 'Administration', render: renderAdmin }
@@ -1076,8 +1182,7 @@
     $('#crumb-current').textContent = route.title;
     const avatar = $('#topbar-avatar');
     avatar.innerHTML = avatarImg(me);
-    $('#sidebar-user').innerHTML = avatarImg(me, 'avatar--sm') + '<div><strong>' + esc(me.name || 'Member') + '</strong>' +
-      '<small>' + esc(me.role || 'member') + '</small></div>';
+    $('#sidebar-user').innerHTML = avatarImg(me, 'avatar--sm') + '<div><strong>' + esc(me.name || 'Member') + '</strong></div>';
     $('#user-menu-head').innerHTML = '<strong>' + esc(me.name || 'Member') + '</strong><small>' + esc(me.email || '') + '</small>';
     $('#nav-notice-count').textContent = String(state.posts.filter(p => p.notice || (p.author && p.author.role === 'admin')).length);
     $('#nav-msg-dot').hidden = state.threads.every(t => t.messages.length === 0);
@@ -1085,24 +1190,69 @@
     $('#admin-nav-label').hidden = !admin;
     const adminLink = $('[data-route="#/admin"]');
     if (adminLink) adminLink.hidden = !admin;
-    $('#status-text').textContent = !apiBase() ? 'Demo workspace' : (state.forceDemo ? 'Offline · demo data' : 'Connected · API');
+    {
+      const offline = state.offline || !navigator.onLine;
+      const pending = sync.queue.length;
+      $('#status-text').textContent = !apiBase()
+        ? 'Server not configured'
+        : offline
+          ? ('Offline · ' + (pending ? pending + ' to sync' : 'will sync'))
+          : (pending ? pending + ' syncing…' : 'Connected · live');
+    }
   }
 
   function updateNav() {
     $$('.nav__item').forEach(a => a.classList.toggle('is-active', a.dataset.route === state.route));
   }
 
+  /* Preserve every field's value + focus across re-renders (never lose typing) */
+  function captureInputs(root) {
+    const snap = { activeId: '', values: {} };
+    const active = document.activeElement;
+    if (active && active.id && /INPUT|TEXTAREA|SELECT/.test(active.tagName)) snap.activeId = active.id;
+    (root || document).querySelectorAll('input[id],textarea[id],select[id]').forEach(el => {
+      if (el.type === 'file' || el.type === 'checkbox' || el.type === 'radio') {
+        snap.values[el.id] = el.checked;
+      } else if (el.tagName === 'SELECT') {
+        snap.values[el.id] = el.value;
+      } else {
+        snap.values[el.id] = el.value;
+      }
+    });
+    return snap;
+  }
+  function restoreInputs(root, snap) {
+    if (!snap) return;
+    Object.keys(snap.values).forEach(id => {
+      const el = (root || document).querySelector('#' + CSS.escape(id));
+      if (!el || el.type === 'file') return;
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = snap.values[id];
+      else el.value = snap.values[id];
+    });
+    if (snap.activeId) {
+      const el = document.getElementById(snap.activeId);
+      if (el && typeof el.focus === 'function') el.focus();
+    }
+  }
+
   function rerender() {
     if (!state.user) return;
     const scroll = window.scrollY;
-    const route = ROUTES[state.route] || ROUTES['#/dashboard'];
     const outlet = $('#outlet');
+    const threadScroll = ($('#thread-body') || {}).scrollTop || 0;
+    const snap = captureInputs(outlet);
+    const route = ROUTES[state.route] || ROUTES['#/dashboard'];
     outlet.innerHTML = route.render();
+    restoreInputs(outlet, snap);
     updateNav();
     updateChrome();
     window.scrollTo(0, scroll);
-    scrollThreadToBottom();
+    const body = $('#thread-body');
+    if (body) body.scrollTop = threadScroll || body.scrollHeight;
+    else scrollThreadToBottom();
+    applyPendingAI();
   }
+  function safeRerender() { rerender(); }
 
   function handleRoute() {
     if (!state.user) {
@@ -1123,6 +1273,7 @@
     updateChrome();
     window.scrollTo(0, 0);
     scrollThreadToBottom();
+    applyPendingAI();
   }
 
   function enterApp() {
@@ -1139,6 +1290,44 @@
   function closeSidebar() { $('#sidebar').classList.remove('is-open'); $('#scrim').classList.remove('is-on'); }
   function closeUserMenu() { $('#user-menu').hidden = true; const b = $('#topbar-avatar'); if (b) b.setAttribute('aria-expanded', 'false'); }
 
+
+  /* ------------------------------------------------------------------
+     Pull-to-refresh prevention + sync triggers (up/down swipe must not reload)
+  ------------------------------------------------------------------ */
+  function setupSyncListeners() {
+    window.addEventListener('online', () => { state.offline = false; flushQueue(); updateChrome(); });
+    window.addEventListener('offline', () => { state.offline = true; updateChrome(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { flushQueue(); syncFromAPI(true); } });
+
+    let touchY = null;
+    let scroller = null;
+    const findScroller = (el) => {
+      while (el && el !== document.body && el !== document.documentElement) {
+        const st = getComputedStyle(el);
+        if (/(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 1) return el;
+        el = el.parentElement;
+      }
+      return null;
+    };
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) { touchY = null; return; }
+      touchY = e.touches[0].clientY;
+      scroller = findScroller(e.target);
+    }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (touchY == null || e.touches.length !== 1) return;
+      const y = e.touches[0].clientY;
+      const dy = y - touchY;
+      if (dy > 0) {
+        // pulling down — block browser pull-to-refresh unless something can still scroll up
+        const docTop = (document.scrollingElement || document.documentElement).scrollTop;
+        const canScrollUp = scroller ? scroller.scrollTop > 0 : docTop > 0;
+        if (!canScrollUp && e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+    document.addEventListener('touchend', () => { touchY = null; scroller = null; }, { passive: true });
+  }
+
   /* ------------------------------------------------------------------
      14. Attachments & drag & drop
      ------------------------------------------------------------------ */
@@ -1152,7 +1341,10 @@
       document.body.appendChild(fileInput);
     }
     fileInput.onchange = () => { if (fileInput.files) handleFiles(fileInput.files, context); fileInput.value = ''; };
-    fileInput.accept = context === 'message' ? 'image/*,.pdf,.doc,.docx,.txt' : 'image/*,.pdf,.doc,.docx,.txt';
+    if (context === 'messageImage') fileInput.accept = 'image/*';
+    else if (context === 'noteImage') fileInput.accept = 'image/*';
+    else if (context === 'note') fileInput.accept = 'image/*,.pdf,.doc,.docx,.txt,.md,.csv';
+    else fileInput.accept = 'image/*,.pdf,.doc,.docx,.txt';
     fileInput.click();
   }
   function handleFiles(files, context) {
@@ -1165,7 +1357,8 @@
           format: (file.name.split('.').pop() || 'bin').toLowerCase(),
           name: file.name, bytes: file.size, file: file
         };
-        if (context === 'message') state.messageAttachments.push(attachment);
+        if (context === 'message' || context === 'messageImage') state.messageAttachments.push(attachment);
+        else if (context === 'note' || context === 'noteImage') state.noteAttachments.push(attachment);
         else state.composerAttachments.push(attachment);
         refreshAttachmentStrips();
       };
@@ -1183,9 +1376,14 @@
       '<span class="attachment-chip">' + (a.resourceType === 'image' ? '<img src="' + esc(a.url) + '" alt="" />' : icon('file')) +
       '<span class="attachment-chip__name">' + esc(a.name) + '</span>' +
       '<button data-action="message-remove" data-index="' + i + '" aria-label="Remove attachment">' + icon('close') + '</button></span>').join('');
+    const nstrip = $('#note-attachments');
+    if (nstrip) nstrip.innerHTML = state.noteAttachments.map((a, i) =>
+      '<span class="attachment-chip">' + (a.resourceType === 'image' ? '<img src="' + esc(a.url) + '" alt="" />' : icon('file')) +
+      '<span class="attachment-chip__name">' + esc(a.name) + '</span>' +
+      '<button data-action="note-remove" data-index="' + i + '" aria-label="Remove attachment">' + icon('close') + '</button></span>').join('');
   }
   function setupDragAndDrop() {
-    const target = (el) => el && el.closest ? el.closest('.composer__input, .thread__compose .input') : null;
+    const target = (el) => el && el.closest ? el.closest('.composer__input, .thread__compose .input, #note-caption') : null;
     document.addEventListener('dragover', (e) => {
       const t = target(e.target);
       if (t) { e.preventDefault(); t.classList.add('is-over'); }
@@ -1199,7 +1397,7 @@
       if (!t || !e.dataTransfer || !e.dataTransfer.files.length) return;
       e.preventDefault();
       t.classList.remove('is-over');
-      handleFiles(e.dataTransfer.files, t.classList.contains('composer__input') ? 'composer' : 'message');
+      handleFiles(e.dataTransfer.files, t.classList.contains('composer__input') ? 'composer' : (t.id === 'note-caption' ? 'note' : 'message'));
     });
   }
 
@@ -1251,33 +1449,7 @@
     if (state.aiOpen) { renderAIBody(); setTimeout(() => { const i = $('#ai-input'); if (i) i.focus(); }, 60); }
   }
 
-  function localAIAnswer(raw) {
-    const text = String(raw || '').toLowerCase();
-    const has = (words) => words.some(w => text.includes(w));
-    const ans = (reply, route) => ({ reply, route: route || null });
-    if (!state.aiSettings.quickReplies) {
-      return ans('I can help with that once a backend is configured. In the meantime, try asking about the dashboard, notices, messages or people.');
-    }
-    const appWords = ['dashboard', 'notice', 'message', 'post', 'publish', 'people', 'profile', 'setting', 'admin',
-      'like', 'comment', 'reply', 'forward', 'gallery', 'upload', 'file', 'image', 'photo', 'school', 'class',
-      'student', 'teacher', 'account', 'login', 'assistant', 'app', 'page', 'home', 'feed', 'inbox',
-      'timetable', 'exam', 'schedule', 'where', 'show', 'open', 'take me', 'navigate'];
-    if (!has(appWords)) {
-      return ans('I’m Leno Assist, the CCSCR in-app assistant. I can only help with app features and navigation — ask me about notices, messages, posts or where to go.');
-    }
-    if (has(['publish', 'post', 'share', 'create', 'write'])) return ans('Use the Publish card at the top of the Dashboard. Type your update, optionally drop in an image or file, then press Publish. Your post appears in the activity feed immediately.', '#/dashboard');
-    if (has(['who messaged', 'who message', 'inbox', 'message', 'chat', 'conversation'])) return ans('You have ' + state.threads.filter(t => t.messages.length).length + ' conversations. Open Messages to read and reply to your classmates and staff.', '#/messages');
-    if (has(['notice', 'announcement', 'update info', 'timetable', 'exam', 'schedule'])) return ans('Official announcements — including the term timetable and library hours — live on the Notices page.', '#/notices');
-    if (has(['people', 'student', 'teacher', 'member', 'directory', 'who is', 'contact'])) return ans('The People directory lists every community member with their role and online status. ' + (isAdmin(state.user) ? 'As an administrator you can see all accounts.' : ''), '#/people');
-    if (has(['dashboard', 'home', 'overview', 'activity', 'feed'])) return ans('Your Dashboard shows key stats, the publish composer and the full community activity feed.', '#/dashboard');
-    if (has(['profile', 'my info', 'account details', 'edit profile', 'bio'])) return ans('You can update your name, email and bio on the Profile page. Changes are saved to your local session in demo mode.', '#/profile');
-    if (has(['setting', 'theme', 'dark', 'light', 'preference', 'ai'])) return ans('Settings lets you switch between dark and light themes and tune how I respond, including auto-navigation.', '#/settings');
-    if (has(['admin', 'control', 'manage user'])) return ans(isAdmin(state.user) ? 'Administrator controls are available in the sidebar — including the full account table.' : 'Administrator controls are only visible to admin accounts.', isAdmin(state.user) ? '#/admin' : '#/people');
-    if (has(['like', 'comment', 'reply', 'forward', 'gallery', 'grid'])) return ans('On each post you can like, comment, forward and switch between list and gallery views using the icons above the feed. Use the ⋯ menu to delete your own posts.', '#/dashboard');
-    if (has(['hello', 'hi', 'hey', 'help', 'what can you do'])) return ans('I can explain any part of CCSCR and jump to the right page. Try “show my dashboard”, “who messaged me” or “show latest notices”.', null);
-    return ans('I can help you navigate CCSCR. Ask about the dashboard, notices, messages, people, your profile or settings — or describe what you want to do.', '#/dashboard');
-  }
-
+  /* Test mode removed: Leno Assist always calls the live backend. */
   async function askAI(raw) {
     const text = String(raw || '').trim();
     if (!text) return;
@@ -1290,27 +1462,100 @@
     $('#ai-body').scrollTop = $('#ai-body').scrollHeight;
 
     let result;
-    if (useApi()) {
-      try {
-        const history = state.aiHistory.slice(-8, -1).map(h => ({ role: h.role === 'user' ? 'user' : 'assistant', content: h.text }));
-        result = await api('POST', '/api/ai/chat', { message: text, history: history });
-      } catch (_) {
-        result = { reply: 'Leno Assist is offline right now. Please try again in a moment.' };
-      }
-    } else {
-      result = { reply: 'Connect the CCSCR server in config.js to enable Leno Assist.' };
+    try {
+      const history = state.aiHistory.slice(-8, -1).map(h => ({ role: h.role === 'user' ? 'user' : 'assistant', content: h.text }));
+      result = await api('POST', '/api/ai/chat', { message: text, history: history, context: aiContext() });
+    } catch (_) {
+      result = { reply: 'Leno Assist is offline right now. Please try again in a moment.' };
     }
     typing.remove();
     let reply = (result && result.reply) || 'I am here to help.';
     if (state.aiSettings.tone === 'formal') reply = reply.replace(/I’m/g, 'I am').replace(/I'm/g, 'I am');
     if (state.aiSettings.tone === 'friendly') reply = reply.replace(/\.$/, ' 😊');
     const route = result && result.route && ROUTES[result.route] ? result.route : null;
+    const action = result && result.action ? result.action : null;
     state.aiHistory.push({ role: 'bot', text: reply, route: route });
     renderAIBody();
     if (route && state.aiSettings.autoNav && state.route !== route) {
       location.hash = route;
       toast('Leno Assist opened ' + routeName(route) + '.', 'success');
     }
+    if (action && action.type === 'fill') applyAIAction(action, route);
+  }
+
+  /* Build a compact snapshot of the current page for the assistant. */
+  function aiContext() {
+    const ctx = {
+      route: state.route,
+      page: routeName(state.route),
+      user: { name: state.user && state.user.name, role: state.user && state.user.role, isAdmin: isAdmin(state.user) },
+      online: navigator.onLine,
+    };
+    if (state.route === '#/messages') {
+      const active = state.activeConv ? findUser(state.activeConv) : null;
+      const t = active ? findThread(active.id) : null;
+      ctx.page = 'messages';
+      ctx.conversation = active ? { name: active.name } : null;
+      ctx.composerOpen = !!$('#message-input');
+      ctx.messageDraft = ($('#message-input') || {}).value || '';
+      ctx.messages = (t ? t.messages : []).slice(-15).map(m => ({
+        from: (m.author && m.author.name) || 'Member',
+        mine: !!(m.author && state.user && m.author.id === state.user.id),
+        text: String(m.text || '').slice(0, 300),
+        at: m.createdAt,
+      }));
+    }
+    if (state.route === '#/dashboard') {
+      ctx.page = 'dashboard';
+      ctx.composerOpen = !!$('#composer-input');
+      ctx.composerDraft = ($('#composer-input') || {}).value || '';
+      ctx.recentPosts = state.posts.slice(0, 8).map(p => ({ author: p.author && p.author.name, text: String(p.text || '').slice(0, 200), kind: p.kind || 'post' }));
+    }
+    if (state.route === '#/notices') {
+      ctx.page = 'notices';
+      ctx.notices = state.posts.filter(p => p.notice || (p.author && p.author.role === 'admin')).slice(0, 8).map(p => ({ text: String(p.text || '').slice(0, 200) }));
+    }
+    if (state.route === '#/notes') {
+      ctx.page = 'notes';
+      ctx.noteComposerOpen = !!$('#note-caption');
+      ctx.noteTitleDraft = ($('#note-title') || {}).value || '';
+      ctx.noteDraft = ($('#note-caption') || {}).value || '';
+      ctx.notes = state.posts.filter(p => p.kind === 'note').slice(0, 10).map(n => ({ title: n.title, text: String(n.text || '').slice(0, 200) }));
+    }
+    ctx.noteCaptionOpen = !!$('#note-caption');
+    return ctx;
+  }
+
+  const AI_TARGETS = {
+    '#message-input': '#message-input',
+    '#composer-input': '#composer-input',
+    '#note-caption': '#note-caption',
+    '#note-title': '#note-title',
+  };
+
+  /* Apply an assistant "fill" action into an input box, opening it if needed. */
+  function applyAIAction(action, route) {
+    const sel = AI_TARGETS[action.target] || action.target;
+    let el = null;
+    try { el = document.querySelector(sel); } catch (_) { el = null; }
+    if (!el) { state.aiPending = action; return; }
+    setFieldValue(el, action.text || '');
+    try { el.focus(); } catch (_) {}
+  }
+
+  function applyPendingAI() {
+    if (!state.aiPending) return;
+    const pending = state.aiPending;
+    state.aiPending = null;
+    setTimeout(() => applyAIAction(pending, null), 60);
+  }
+
+  function setFieldValue(el, value) {
+    const proto = el.tagName === 'TEXTAREA' ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+    const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
+    setter.call(el, value);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   /* ------------------------------------------------------------------
@@ -1338,10 +1583,6 @@
       case 'google-info': {
         const tip = $('#google-tooltip');
         tip.hidden = !tip.hidden;
-        break;
-      }
-      case 'demo-login': {
-        authenticate({ name: 'Dr. Evelyn Carter', email: 'admin@ccscr.edu', password: 'demo' }, 'login');
         break;
       }
       case 'navigate': {
@@ -1387,9 +1628,16 @@
       }
       case 'view-image': viewImage(el.dataset.url); break;
 
-      case 'conv-select': state.activeConv = id; state.openPanel = null; rerender(); break;
+      case 'conv-select': state.activeConv = id; state.openPanel = null; state.threadOpen = true; rerender(); scrollThreadToBottom(); break;
+      case 'conv-back': state.threadOpen = false; rerender(); break;
+      case 'note-publish': publishNote(); break;
+      case 'note-attach': pickFiles('note'); break;
+      case 'note-image': pickFiles('noteImage'); break;
+      case 'note-remove': state.noteAttachments.splice(Number(el.dataset.index), 1); refreshAttachmentStrips(); break;
+      case 'note-download': { if (el.dataset.url) { const a=document.createElement('a'); a.href=el.dataset.url; a.target='_blank'; a.rel='noopener'; a.download=''; a.click(); } break; }
       case 'message-send': sendMessage(); break;
       case 'message-attach': pickFiles('message'); break;
+      case 'message-image': pickFiles('messageImage'); break;
       case 'message-remove': state.messageAttachments.splice(Number(el.dataset.index), 1); refreshAttachmentStrips(); break;
       case 'message-like': toggleMessageLike(id); break;
       case 'message-reply-toggle': state.openPanel = state.openPanel === 'reply:m:' + id ? null : 'reply:m:' + id; rerender(); break;
@@ -1402,19 +1650,9 @@
         state.aiSettings.tone = ($('#ai-tone') || {}).value || 'concise';
         state.aiSettings.autoNav = !!($('#ai-autonav') || {}).checked;
         state.aiSettings.suggestions = !!($('#ai-suggestions') || {}).checked;
-        state.aiSettings.quickReplies = !!($('#ai-quick') || {}).checked;
         safeSet(KEYS.ai, state.aiSettings);
         renderAIBody();
         toast('Assistant settings saved.', 'success');
-        break;
-      }
-      case 'reset-demo': {
-        seedDemo(true);
-        const match = state.users.find(u => u.email && state.user && u.email.toLowerCase() === String(state.user.email).toLowerCase());
-        if (match) { state.user = Object.assign({}, match); saveAuth(); }
-        state.activeConv = null;
-        rerender();
-        toast('Demo data restored.', 'success');
         break;
       }
       case 'ai-toggle': toggleAI(); break;
@@ -1432,10 +1670,9 @@
     else if (e.target.id === 'profile-form') {
       e.preventDefault();
       const u = state.user;
-      u.name = $('#pf-name').value.trim() || u.name;
-      u.email = $('#pf-email').value.trim() || u.email;
-      u.bio = $('#pf-bio').value.trim();
-      u.avatar = avatarURI(u.name, 1);
+      const newName = $('#pf-name').value.trim() || u.name;
+      const newBio = $('#pf-bio').value.trim();
+      u.name = newName; u.bio = newBio;
       const t = findThread(u.id); if (t) t.userId = u.id;
       state.users = state.users.map(x => x.id === u.id ? Object.assign({}, x, u) : x);
       state.posts.forEach(p => { if (p.author && p.author.id === u.id) p.author = Object.assign({}, p.author, u); });
@@ -1444,6 +1681,7 @@
       persistDemo();
       rerender();
       toast('Profile updated.', 'success');
+      enqueue({ op: 'profile', name: newName, bio: newBio, avatar: u.avatar });
     }
   });
 
@@ -1479,9 +1717,11 @@
     loadSettings();
     applyTheme(state.theme);
     loadAuth();
-    seedDemo(false);
+    loadCache();
+    loadQueue();
     setAuthMode('login');
     setupDragAndDrop();
+    setupSyncListeners();
     initGoogle();
     if (state.user) {
       $('#auth-screen').classList.add('is-hidden');
@@ -1489,7 +1729,8 @@
       $('#ai-fab').classList.remove('is-hidden');
       if (!location.hash || location.hash === '#/login') location.hash = '#/dashboard';
       handleRoute();
-      if (useApi()) syncFromAPI();
+      if (useApi()) { syncFromAPI(); flushQueue(); }
+    startRealtime();
     } else {
       location.hash = '#/login';
       $('#auth-screen').classList.remove('is-hidden');

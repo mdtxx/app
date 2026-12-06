@@ -15,7 +15,7 @@
 </head>
 <body>
   <!-- ============================== AUTH ============================== -->
-  <section id="auth-screen" class="auth-screen" aria-label="Sign in to CCSCR">
+  <section id="auth-screen" class="auth-screen" aria-label="Log in to CCSCR">
     <div class="auth-art" aria-hidden="true">
       <div class="auth-art__grid"></div>
       <div class="auth-art__orb"></div>
@@ -35,13 +35,13 @@
         </div>
 
         <div class="auth-tabs" role="tablist" aria-label="Authentication">
-          <button class="auth-tab is-active" role="tab" aria-selected="true" data-action="auth-tab" data-tab="login">Sign in</button>
+          <button class="auth-tab is-active" role="tab" aria-selected="true" data-action="auth-tab" data-tab="login">Log in</button>
           <button class="auth-tab" role="tab" aria-selected="false" data-action="auth-tab" data-tab="register">Create account</button>
         </div>
 
         <header class="auth-head">
           <h1 id="auth-title">Welcome back</h1>
-          <p id="auth-subtitle">Sign in to continue to your community.</p>
+          <p id="auth-subtitle">Log in to continue to your community.</p>
         </header>
 
         <form id="auth-form" novalidate autocomplete="on">
@@ -61,7 +61,7 @@
             </div>
           </div>
           <p class="auth-error" id="auth-error" role="alert" hidden></p>
-          <button class="btn btn--primary btn--block" type="submit" id="auth-submit">Sign in</button>
+          <button class="btn btn--primary btn--block" type="submit" id="auth-submit">Log in</button>
         </form>
 
         <div class="auth-divider"><span>or continue with</span></div>
@@ -75,9 +75,8 @@
         </button>
         <div id="google-tooltip" class="tooltip-bubble" role="tooltip" hidden>Set <code>GOOGLE_CLIENT_ID</code> in <code>config.js</code> to enable Google sign-in.</div>
 
-        <button class="btn btn--subtle btn--block" type="button" data-action="demo-login">Explore the demo workspace</button>
-
-        <p class="auth-hint">Tip: use <code>admin@ccscr.edu</code> to preview administrator controls.</p>
+        
+        
       </div>
       <div class="auth-panel__foot">© <span id="year"></span> Carmichael Collegiate · Secure community space</div>
     </div>
@@ -127,9 +126,9 @@
         </a>
 
         <p class="nav__label">Personal</p>
-        <a class="nav__item" data-route="#/profile" data-action="navigate" href="#/profile">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-4 3.4-6.4 7.5-6.4s7.5 2.4 7.5 6.4"/></svg>
-          <span>Profile</span>
+        <a class="nav__item" data-route="#/notes" data-action="navigate" href="#/notes">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+          <span>Notes</span>
         </a>
         <a class="nav__item" data-route="#/settings" data-action="navigate" href="#/settings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06-2.1 2.1-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21h-3v-.1a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06-2.1-2.1.06-.06A1.7 1.7 0 0 0 6.6 15a1.7 1.7 0 0 0-1.55-1H5v-3h.1a1.7 1.7 0 0 0 1.55-1 1.7 1.7 0 0 0-.34-1.87l-.06-.06 2.1-2.1.06.06A1.7 1.7 0 0 0 9.77 6a1.7 1.7 0 0 0 1-1.55V4.4h3v.05A1.7 1.7 0 0 0 14.77 6a1.7 1.7 0 0 0 1.87-.34l.06-.06 2.1 2.1-.06.06A1.7 1.7 0 0 0 18.4 9a1.7 1.7 0 0 0 1.55 1h.05v3h-.05A1.7 1.7 0 0 0 19.4 15z"/></svg>
