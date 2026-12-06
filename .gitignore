@@ -1,0 +1,35 @@
+# Dependencies / build output (not used by this static app, but kept safe)
+node_modules/
+dist/
+build/
+.vite/
+.cache/
+
+# Local environment & secrets — never commit
+.env
+.env.*
+*.env
+.env.local
+*.pem
+*.key
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Vercel / tooling
+.vercel/
+.vercel-build-output/
+
+# Temp files
+*.tmp
+*.bak
+*~
