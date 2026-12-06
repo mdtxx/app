@@ -1724,6 +1724,7 @@
     loadQueue();
     setAuthMode('login');
     setupDragAndDrop();
+    setupDraggableFab();
     setupSyncListeners();
     initGoogle();
     if (state.user) {
@@ -1746,3 +1747,36 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
+
+  function setupDraggableFab() {
+    const fab = document.getElementById("ai-fab");
+    if (!fab || fab.dataset.dragReady) return;
+    fab.dataset.dragReady = "1";
+    const KEY = "ccscr.aifab.v1";
+    // restore
+    try { const p = JSON.parse(localStorage.getItem(KEY) || "null"); if (p && typeof p.left === "number") { fab.style.left = p.left + "px"; fab.style.top = p.top + "px"; fab.style.right = "auto"; fab.style.bottom = "auto"; } } catch (_) {}
+    let sx = 0, sy = 0, ox = 0, oy = 0, dragging = false, moved = false;
+    fab.addEventListener("pointerdown", (e) => {
+      dragging = true; moved = false; sx = e.clientX; sy = e.clientY;
+      const r = fab.getBoundingClientRect(); ox = r.left; oy = r.top;
+      fab.classList.add("is-dragging"); fab.setPointerCapture(e.pointerId);
+    });
+    fab.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+      const maxX = window.innerWidth - fab.offsetWidth, maxY = window.innerHeight - fab.offsetHeight;
+      const left = Math.max(4, Math.min(maxX - 4, ox + dx)), top = Math.max(4, Math.min(maxY - 4, oy + dy));
+      fab.style.left = left + "px"; fab.style.top = top + "px"; fab.style.right = "auto"; fab.style.bottom = "auto";
+    });
+    const end = (e) => {
+      if (!dragging) return;
+      dragging = false; fab.classList.remove("is-dragging");
+      try { fab.releasePointerCapture(e.pointerId); } catch (_) {}
+      const r = fab.getBoundingClientRect();
+      try { localStorage.setItem(KEY, JSON.stringify({ left: Math.round(r.left), top: Math.round(r.top) })); } catch (_) {}
+      if (moved) { const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); fab.removeEventListener("click", stop, true); }; fab.addEventListener("click", stop, true); }
+    };
+    fab.addEventListener("pointerup", end); fab.addEventListener("pointercancel", end);
+  }

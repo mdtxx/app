@@ -787,3 +787,8 @@ body { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; overfl
 .photo-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .photo-strip img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; cursor: pointer; background: var(--surface-2); }
 .mini-person { text-decoration: none; color: inherit; }
+
+.ai-fab.is-dragging { transition: none; cursor: grabbing; }
+.ai-fab { cursor: grab; }
+.user-menu__head--link { text-decoration: none; color: inherit; cursor: pointer; display: block; }
+.user-menu__head--link:hover { background: var(--surface-2); }

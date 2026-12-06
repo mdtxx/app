@@ -151,15 +151,14 @@
         </button>
         <div class="topbar__crumb"><span id="crumb-root">Workspace</span><i>/</i><strong id="crumb-current">Dashboard</strong></div>
         <div class="topbar__spacer"></div>
-        <div class="topbar__status"><span class="status-dot"></span><span id="status-text">Demo workspace</span></div>
+        <div class="topbar__status"><span class="status-dot"></span><span id="status-text">Connecting…</span></div>
         <button class="icon-btn" data-action="toggle-theme" aria-label="Toggle light/dark theme" title="Toggle theme">
           <svg id="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5 8.5 8.5 0 1 0 20.5 14.3z"/></svg>
         </button>
         <div class="user-menu-wrap">
           <button class="avatar-btn" data-action="user-menu-toggle" id="topbar-avatar" aria-label="Account menu" aria-expanded="false"></button>
           <div class="user-menu" id="user-menu" hidden>
-            <div class="user-menu__head" id="user-menu-head"></div>
-            <a class="user-menu__item" href="#/profile" data-action="navigate" data-route="#/profile">View profile</a>
+            <a class="user-menu__head user-menu__head--link" id="user-menu-head" href="#/profile" data-action="navigate" data-route="#/profile" aria-label="Open profile"></a>
             <a class="user-menu__item" href="#/settings" data-action="navigate" data-route="#/settings">Settings</a>
             <button class="user-menu__item user-menu__item--danger" data-action="logout">Sign out</button>
           </div>
