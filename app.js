@@ -1483,7 +1483,7 @@
       location.hash = route;
       toast('Leno Assist opened ' + routeName(route) + '.', 'success');
     }
-    if (action && action.type === 'fill') applyAIAction(action, route);
+    if (action && action.type === 'fill') { applyAIAction(action, route); applyPendingAI(); }
   }
 
   /* Build a compact snapshot of the current page for the assistant. */
