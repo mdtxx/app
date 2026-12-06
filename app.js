@@ -405,7 +405,7 @@
   function startRealtime() {
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(() => {
-      if (state.user && document.visibilityState === 'visible' && navigator.onLine && !sync.flushing) syncFromAPI(true);
+      if (state.user && document.visibilityState === 'visible' && navigator.onLine && !sync.flushing && !sync.queue.length) syncFromAPI(true);
     }, 8000);
   }
 
