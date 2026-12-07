@@ -61,6 +61,7 @@
       (ICONS[name] || '') + '</svg>';
   }
 
+  function roleLabel(r) { r = String(r || 'member').toLowerCase(); return r === 'admin' ? 'Admin' : r === 'teacher' ? 'Teacher' : 'Student'; }
   const esc = (value) => String(value == null ? '' : value)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -300,7 +301,7 @@
 
   function findUser(id) {
     return state.users.find(u => u.id === id) || {
-      id: id, name: 'Community member', email: '', avatar: avatarURI('Member', 0), role: 'member'
+      id: id, name: 'Student', email: '', avatar: avatarURI('Student', 0), role: 'member'
     };
   }
   function findPost(id) { return state.posts.find(p => p.id === id); }
@@ -576,14 +577,19 @@
     const msgCount = state.threads.reduce((n, t) => n + t.messages.length, 0);
     const photos = state.posts.reduce((acc, p) => acc.concat((p.attachments || []).filter(a => a.resourceType === 'image' || /\.(png|jpe?g|gif|webp)$/i.test(a.name || ''))), []).slice(0, 8);
     const stats = [
-      { label: 'Community members', num: state.users.length, icon: 'users', trend: 'Active' },
+      { label: 'Students', num: state.users.length, icon: 'users', trend: 'Active' },
       { label: 'Published notices', num: notices.length, icon: 'notice', trend: 'This term' },
       { label: 'Messages', num: msgCount, icon: 'message', trend: 'In your threads' },
       { label: 'Shared notes', num: notes.length, icon: 'note', trend: 'Study materials' }
     ];
     const recentPeople = state.users.filter(u => u.id !== me.id).slice(0, 4);
+    const pinned = state.posts.find(p => p.notice) || notices[0] || null;
 
     return '<div class="page">' +
+      (pinned ? '<div class="notice-banner card" data-action="navigate" data-route="#/notices" role="button" tabindex="0">' +
+        icon('notice') + '<div><strong>' + esc(firstLine(pinned.text) || 'Official notice') + '</strong>' +
+        '<p class="tiny muted">' + esc(String(pinned.text || '').slice(0, 160)) + '</p></div>' +
+        '<span class="pill">Notice</span></div>' : '') +
       '<div class="greeting-band"><div><h1>' + greeting + ', ' + esc(String(me.name || 'there').split(' ')[0]) + '.</h1>' +
       '<p>Here is what is happening across Carmichael Collegiate today.</p></div>' +
       '<span class="pill">' + new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) + '</span></div>' +
@@ -616,18 +622,27 @@
           '<img src="' + esc(a.url) + '" alt="' + esc(a.name || '') + '" data-action="view-image" data-url="' + esc(a.url) + '" loading="lazy" />'
         ).join('') + '</div>' : '<p class="tiny muted">No photos shared yet.</p>') + '</div></div>' +
 
-        '<div class="card"><div class="card__head"><h3>Quick links</h3></div><div class="card__body"><div class="quick-links">' +
+        '<div class="card"><div class="card__head"><h3>Quick actions</h3></div><div class="card__body"><div class="quick-links">' +
           '<a class="quick-link" href="#/notices" data-action="navigate" data-route="#/notices">' + icon('notice') + ' Read latest notices</a>' +
           '<a class="quick-link" href="#/messages" data-action="navigate" data-route="#/messages">' + icon('message') + ' Open your inbox</a>' +
           '<a class="quick-link" href="#/notes" data-action="navigate" data-route="#/notes">' + icon('note') + ' Shared notes</a>' +
           '<a class="quick-link" href="#/people" data-action="navigate" data-route="#/people">' + icon('users') + ' Browse people</a>' +
+          '<a class="quick-link" href="#/dashboard" data-action="new-post">' + icon('plus') + ' Write a post</a>' +
           (isAdmin(me) ? '<a class="quick-link" href="#/admin" data-action="navigate" data-route="#/admin">' + icon('shield') + ' Administration</a>' : '') +
         '</div></div></div>' +
+
+        '<div class="card"><div class="card__head"><h3>Today</h3></div><div class="card__body">' +
+          '<div class="mini-list">' +
+            '<div class="mini-person">' + icon('pin') + '<div><strong>' + new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }) + '</strong><small>Current date</small></div></div>' +
+            '<div class="mini-person">' + icon('notice') + '<div><strong>' + notices.length + ' notice' + (notices.length === 1 ? '' : 's') + '</strong><small>Published this term</small></div></div>' +
+            '<div class="mini-person">' + icon('note') + '<div><strong>' + notes.length + ' shared note' + (notes.length === 1 ? '' : 's') + '</strong><small>Study materials</small></div></div>' +
+            '<div class="mini-person">' + icon('message') + '<div><strong>' + msgCount + ' message' + (msgCount === 1 ? '' : 's') + '</strong><small>In your threads</small></div></div>' +
+          '</div></div></div>' +
 
         '<div class="card"><div class="card__head"><h3>People online</h3><a href="#/people" data-action="navigate" data-route="#/people" class="tiny muted">View all</a></div>' +
         '<div class="card__body"><div class="mini-list">' + recentPeople.map(u =>
           '<div class="mini-person">' + avatarImg(u, 'avatar--sm') + '<div><strong>' + esc(u.name) + '</strong>' +
-          '<small>' + esc(u.role || 'member') + (u.online ? ' · online' : '') + '</small></div>' +
+          '<small>' + esc(roleLabel(u.role)) + (u.online ? ' · online' : '') + '</small></div>' +
           (u.online ? '<span class="online-dot"></span>' : '') + '</div>'
         ).join('') + '</div></div></div>' +
 
@@ -663,7 +678,7 @@
     const canDelete = (post.author && post.author.id === me.id) || isAdmin(me);
     const fkey = 'forward:' + post.id;
     const forwardPanel = state.openPanel === fkey ?
-      '<div class="inline-panel"><p class="tiny muted" style="margin:0 0 8px">Forward this post to a community member</p>' +
+      '<div class="inline-panel"><p class="tiny muted" style="margin:0 0 8px">Forward this post to a student</p>' +
       '<div class="inline-panel__row"><select class="input" id="forward-user-' + esc(post.id) + '">' +
       state.users.filter(u => u.id !== me.id).map(u => '<option value="' + esc(u.id) + '">' + esc(u.name) + '</option>').join('') +
       '</select><input class="input" id="forward-text-' + esc(post.id) + '" placeholder="Add a note (optional)" />' +
@@ -676,9 +691,9 @@
 
     return '<article class="card post" data-post="' + esc(post.id) + '">' +
       '<div class="post__head">' + avatarImg(post.author) +
-        '<div class="post__meta"><strong>' + esc((post.author && post.author.name) || 'Community member') +
+        '<div class="post__meta"><strong>' + esc((post.author && post.author.name) || 'Student') +
         (post.notice ? '<span class="post__role">Official notice</span>' : '') + '</strong>' +
-        '<small title="' + esc(fullTime(post.createdAt)) + '">' + esc((post.author && post.author.role) || 'member') + ' · ' + ago(post.createdAt) + '</small></div>' +
+        '<small title="' + esc(fullTime(post.createdAt)) + '">' + esc(roleLabel(post.author && post.author.role)) + ' · ' + ago(post.createdAt) + '</small></div>' +
         '<div class="post__more-wrap"><button class="icon-btn" data-action="post-more" data-id="' + esc(post.id) + '" aria-label="More options" title="More options">' + icon('more') + '</button>' +
         (menuOpen ? '<div class="menu-pop">' +
           '<button data-action="post-copy-link" data-id="' + esc(post.id) + '" aria-label="Copy link" title="Copy link">' + icon('copy') + '</button>' +
@@ -693,6 +708,7 @@
           '<span>' + ((post.replies || []).length || '') + '</span></button>' +
         '<button class="action-btn" data-action="post-forward" data-id="' + esc(post.id) + '" aria-label="Forward" title="Forward">' + icon('forward') +
           '<span>' + (post.forwards || '') + '</span></button>' +
+        (canDelete ? '<button class="action-btn action-btn--danger" data-action="post-delete" data-id="' + esc(post.id) + '" aria-label="Delete post" title="Delete post">' + icon('trash') + '</button>' : '') +
       '</div>' + forwardPanel +
       ((post.replies || []).length ? '<div class="replies">' + replies + '</div>' : '') +
       '</article>';
@@ -922,7 +938,7 @@
         '<div class="thread__head">' +
           '<button class="icon-btn thread__back" data-action="conv-back" aria-label="Back to conversations">' + icon('back') + '</button>' +
           avatarImg(active) + '<div><strong>' + esc(active.name) + '</strong>' +
-          '<small>' + esc(active.role || 'member') + (active.online ? ' · online' : '') + '</small></div>' +
+          '<small>' + esc(roleLabel(active.role)) + (active.online ? ' · online' : '') + '</small></div>' +
           '<div style="flex:1"></div></div>' +
         '<div class="thread__body" id="thread-body">' + (msgs || '<div class="empty">No messages yet — say hello.</div>') + '</div>' +
         '<div class="thread__foot"><div class="thread__attach" id="message-attachments">' + chips + '</div>' +
@@ -1074,7 +1090,7 @@
       !q || [u.name, u.email, u.role].some(v => String(v || '').toLowerCase().includes(q)));
     const admin = isAdmin(state.user);
     return '<div class="page"><div class="page-head"><div><h1>People</h1>' +
-      '<p>' + (admin ? 'All community members and their roles.' : 'Community directory.') + '</p></div>' +
+      '<p>' + (admin ? 'All students and their roles.' : 'Student directory.') + '</p></div>' +
       '<div class="page-head__actions"><div class="search-bar">' + icon('search') +
       '<input id="people-search" class="input" type="search" placeholder="Search people…" value="' + esc(state.peopleQuery) + '" aria-label="Search people" />' +
       '</div><span class="pill">' + list.length + ' shown</span></div></div>' +
@@ -1084,7 +1100,7 @@
         '<article class="card person" data-search="' + esc([u.name, u.email, u.role].join(' ').toLowerCase()) + '">' +
         '<span class="avatar-wrap">' + avatarImg(u) + (u.online ? '<span class="online-dot"></span>' : '<span class="online-dot online-dot--off"></span>') + '</span>' +
         '<div class="person__info"><strong>' + esc(u.name) + '</strong><small>' + esc(u.email) + '</small>' +
-        '<div class="person__row"><span class="pill">' + esc(u.role || 'member') + '</span>' +
+        '<div class="person__row"><span class="pill">' + esc(roleLabel(u.role)) + '</span>' +
         (u.online ? '<span class="pill pill--online">● Online</span>' : '') + '</div></div></article>'
       ).join('') + '</div>' : emptyState('No matches', 'Try a different search term.')) + '</div>';
   }
@@ -1097,7 +1113,7 @@
     return '<div class="page"><div class="page-head"><div><h1>Profile</h1><p>Manage how you appear to the community.</p></div></div>' +
       '<div class="card" style="max-width:720px"><div class="card__body">' +
       '<div class="profile-hero">' + avatarImg(u, 'avatar--lg') + '<div class="profile-hero__text">' +
-      '<h2>' + esc(u.name) + '</h2><p>' + esc(u.email) + ' · <span class="pill">' + esc(u.role || 'member') + '</span></p></div></div>' +
+      '<h2>' + esc(u.name) + '</h2><p>' + esc(u.email) + ' · <span class="pill">' + esc(roleLabel(u.role)) + '</span></p></div></div>' +
       '<form id="profile-form" class="form-grid">' +
       '<div class="field"><label for="pf-name">Full name</label><input id="pf-name" value="' + esc(u.name) + '" /></div>' +
       '<div class="field"><label for="pf-email">Email</label><input id="pf-email" type="email" value="' + esc(u.email) + '" /></div>' +
@@ -1159,7 +1175,7 @@
       '</div><div class="card"><div class="card__head"><h3>All accounts</h3><span class="tiny muted">Administrator view</span></div>' +
       '<div class="table-wrap"><table class="data"><thead><tr><th>Member</th><th>Email</th><th>Role</th><th>Status</th></tr></thead><tbody>' +
       state.users.map(u => '<tr><td><div class="person-cell">' + avatarImg(u, 'avatar--sm') + '<strong>' + esc(u.name) + '</strong></div></td>' +
-        '<td class="muted">' + esc(u.email) + '</td><td><span class="pill">' + esc(u.role || 'member') + '</span></td>' +
+        '<td class="muted">' + esc(u.email) + '</td><td><span class="pill">' + esc(roleLabel(u.role)) + '</span></td>' +
         '<td><span class="pill ' + (u.online ? 'pill--online' : '') + '">' + (u.online ? '● Online' : '○ Away') + '</span></td></tr>').join('') +
       '</tbody></table></div></div></div>';
   }
@@ -1659,6 +1675,11 @@
         break;
       }
       case 'ai-toggle': toggleAI(); break;
+      case 'new-post': {
+        if (state.route !== '#/dashboard') { location.hash = '#/dashboard'; setTimeout(() => { const c = document.getElementById('composer-input'); if (c) c.focus(); }, 260); }
+        else { const c = document.getElementById('composer-input'); if (c) { c.focus(); c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
+        break;
+      }
       case 'ai-close': toggleAI(false); break;
       case 'ai-clear': state.aiHistory = []; renderAIBody(); break;
       case 'ai-suggest': askAI(el.dataset.q); break;

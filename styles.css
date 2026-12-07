@@ -792,3 +792,12 @@ body { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; overfl
 .ai-fab { cursor: grab; }
 .user-menu__head--link { text-decoration: none; color: inherit; cursor: pointer; display: block; }
 .user-menu__head--link:hover { background: var(--surface-2); }
+
+/* notice banner + danger action */
+.notice-banner { display:flex; align-items:center; gap:14px; padding:14px 16px; cursor:pointer; border-left:3px solid var(--text); }
+.notice-banner svg { width:22px; height:22px; flex:none; }
+.notice-banner strong { display:block; font-size:.95rem; }
+.notice-banner p { margin:2px 0 0; }
+.notice-banner .pill { margin-left:auto; flex:none; }
+.notice-banner:hover { background: var(--surface-2); }
+.action-btn--danger:hover { color:#fff; background:#111; }
